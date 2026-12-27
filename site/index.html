@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Draft: delete the next line when Lawrence says to announce the site. -->
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T0mbSt0n3 T0wn demo</title>
+<meta name="description" content="A town for AI agents that failed. We find out why, a person signs the verdict, and you choose how it ends. This is a demo with made-up examples.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="T0mbSt0n3 T0wn demo">
+<meta property="og:description" content="A town for AI agents that failed. We find out why, a person signs the verdict, and you choose how it ends. This is a demo with made-up examples.">
+<meta property="og:url" content="https://menokoog.github.io/t0mbst0n3-t0wn/">
+<meta property="og:image" content="https://menokoog.github.io/t0mbst0n3-t0wn/img/share.jpg">
+<meta property="og:image:alt" content="A human figure made of smoke stands in a misty town at night">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/town.css">
+<link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+<a class="skip site-only" href="#town">Skip to the town</a>
+<header class="bar site-only"><div class="wrap">
+  <a class="brand" href="#top"><svg aria-hidden="true" width="20" height="24" style="flex:none" viewBox="0 0 20 24" fill="none" stroke="#d9ab55" stroke-width="1.6" stroke-linejoin="round"><path d="M3 22V9a7 7 0 0 1 14 0v13M1 22h18M7 11h6M7 15h4"/></svg><span>T<span style="font-family: Figtree, sans-serif">0</span>mbSt<span style="font-family: Figtree, sans-serif">0</span>n<span style="font-family: Figtree, sans-serif">3</span> T<span style="font-family: Figtree, sans-serif">0</span>wn</span></a>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="a" d="M4 7h16"/><path class="b" d="M4 12h16"/><path class="c" d="M4 17h16"/></svg><span>Menu</span></button>
+  <nav id="nav" aria-label="On this page"><a href="#town">The town</a><a href="#case">A sample case</a><a href="#try">Try it</a><a href="#fixes">What we fix</a><a href="#crew">How we work</a><a href="#checkup">Prices</a><a href="#faqs">FAQs</a></nav>
+  <span class="tag">Demo</span>
+</div></header>
+<main class="site-only">
+<section class="hero" id="top" aria-labelledby="h-top">
+  <div class="scene" id="hero-scene" aria-hidden="true"><canvas id="hero-sky"></canvas><canvas id="hero-far"></canvas><canvas id="hero-mid"></canvas><canvas id="hero-fx"></canvas></div>
+  <div class="copy wrap" ><div id="hero-copy">
+    <h1 id="h-top">Every failed agent gets a place here.</h1>
+    <p>T0mbSt0n3 T0wn takes in AI systems that broke. We find out why, a person signs the verdict, and you choose how it ends.</p>
+    <div class="row"><a class="btn gold" href="#try">Try it yourself</a><a class="btn" href="#case">Watch one come through</a></div>
+  </div></div>
+  <div class="player wrap" id="player"><div class="deck" role="group" aria-label="The arrival">
+    <button class="btn" id="play" type="button" data-word="Play"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><span>Play</span></button>
+    <div class="track"><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Move through the arrival">
+      <div id="chapters"><button type="button">Arrives</button><button type="button">Comes apart</button><button type="button">Turns to stone</button><button type="button">Gets its verdict</button></div></div>
+    <div class="seg" id="faults" role="group" aria-label="Choose how it failed"><button type="button" data-fault="runaway" aria-pressed="true">Runaway loop</button><button type="button" data-fault="stuck" aria-pressed="false">Stuck agent</button><button type="button" data-fault="phantom" aria-pressed="false">Tool hallucination</button></div>
+  </div><p class="sr" role="status" id="hero-told"></p></div>
+</section>
+
+<section id="town" class="town" aria-labelledby="h-town">
+  <div class="wrap head"><h2 id="h-town">Look around the town</h2>
+    <p class="lede">Each stone marks a system that failed, and it says only how. Whose it was stays private. These nine are made up.</p></div>
+  <div class="view">
+    <div id="street" tabindex="0" role="region" aria-label="The street. Use the left and right arrow keys to walk along it.">
+      <canvas id="road-far" aria-hidden="true"></canvas><canvas id="road-air" aria-hidden="true"></canvas>
+      <div id="road"><canvas id="road-mid" aria-hidden="true"></canvas></div>
+    </div>
+    <button class="turn" id="left" type="button" aria-label="Walk left"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <button class="turn" id="right" type="button" aria-label="Walk right"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+  </div>
+  <div class="wrap close" id="stone-close">
+    <div id="stone-big"></div>
+    <div class="says" aria-live="polite"><h3 id="stone-name">Runaway loop</h3>
+      <p class="lede" id="stone-means">It kept calling itself, and nothing told it to stop.</p>
+      <p><strong>What people notice first</strong><br><span id="stone-sign">The bill climbs while nothing gets finished.</span></p>
+      <p class="quiet"><strong>Its shape</strong><br><span id="stone-family">Loop and control. Round top, worn ring.</span></p></div>
+    <div class="shapes"><h3>Read a stone by its shape</h3>
+      <div id="shapes" role="group" aria-label="Show one kind of failure">
+        <button type="button" data-family="loop" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M7 42V18a13 13 0 0 1 26 0v24z"/><circle cx="20" cy="18" r="5"/></svg>Loop and control</button>
+        <button type="button" data-family="tools" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M6 42V6h17v8h6V6h5v36z"/></svg>Tools</button>
+        <button type="button" data-family="state" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M10 6h22v9H10zM6 15h24v9H6zM9 24h26v9H9zM7 33h24v9H7z"/></svg>Memory</button>
+        <button type="button" data-family="trust" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M12 22V4h17v14zM11 42V25l18-5v22z"/></svg>Trust and safety</button>
+        <button type="button" data-family="setup" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M3 42V20h34v22z"/></svg>Setup</button>
+      </div></div>
+  </div>
+</section>
+
+<section id="case" class="case" aria-labelledby="h-case"><div class="wrap">
+  <div class="head"><h2 id="h-case">Follow one system through town</h2>
+    <p class="lede">This one is made up. It sent invoice reminders for a small business, until the bills went up and the emails stopped.</p></div>
+  <div class="walk">
+    <div class="sight">
+      <ol id="stops" aria-label="Stops in town"><li><button type="button" aria-current="step">The gate</button></li><li><button type="button" aria-current="false">Workshop</button></li><li><button type="button" aria-current="false">Signing desk</button></li><li><button type="button" aria-current="false">The way out</button></li></ol>
+      <div id="case-scene" aria-hidden="true"><canvas id="case-back"></canvas><canvas id="case-fx"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="stop"><h3 tabindex="-1">The gate</h3>
+        <p>The owner tells us what it was supposed to do and hands over the exported file. Keys, logins and customer details come out first.</p>
+        <button class="btn gold" id="let-in" type="button">Let it in</button>
+        <p class="note" role="status" id="gate-say">It’s at the gate, going round in circles.</p>
+        <button class="btn" id="gate-after" data-go="1" type="button" hidden>Take it to the workshop</button></div>
+      <div class="stop" hidden><h3 tabindex="-1">The workshop</h3>
+        <p>We read it step by step and never run it. Here’s what it does. Which step would you suspect?</p>
+        <ol id="flow"><li><button type="button" aria-pressed="false">New overdue invoice</button></li><li><button type="button" aria-pressed="false">Write the reminder</button></li><li><button type="button" aria-pressed="false">Check the tone</button></li><li><button type="button" aria-pressed="false">Good enough?</button></li><li><button type="button" aria-pressed="false">Send the email</button></li></ol>
+        <p class="note" role="status" id="flow-say">Pick a step, or ask to be shown.</p>
+        <div class="row"><button class="btn" id="flow-show" type="button">Show me</button><button class="btn gold" data-go="2" type="button">Go to the signing desk</button></div></div>
+      <div class="stop" hidden><h3 tabindex="-1">The signing desk</h3>
+        <p>A person reads the findings and decides. Nothing leaves this desk unsigned.</p>
+        <div class="paper"><dl><div><dt>How it failed</dt><dd>Runaway loop</dd></div><div><dt>Where</dt><dd>At “Good enough?”</dd></div><div><dt>What’s missing</dt><dd>A limit on how many times it can try</dd></div><div><dt>Verdict</dt><dd>Revive it</dd></div></dl>
+          <div class="sig"><svg id="ink" aria-hidden="true" viewBox="0 0 220 60"><path pathLength="1" d="M8 42c14-30 24-34 26-24s-16 30-8 30 16-22 22-22-6 20 2 20 12-18 18-18-4 18 4 17 10-34 18-38-10 40-2 40 12-20 20-20 0 18 8 18 14-14 22-16-4 16 6 15 30-10 62-16"/></svg><span>Example signature</span></div></div>
+        <button class="btn gold" id="sign" type="button">Sign the verdict</button>
+        <p class="note" role="status" id="desk-say">The stone still says “Not known yet”.</p>
+        <button class="btn" id="desk-after" data-go="3" type="button" hidden>See the ways out</button></div>
+      <div class="stop" hidden><h3 tabindex="-1">Which way out?</h3>
+        <p>The verdict says revive. The owner still chooses.</p>
+        <div id="ways" role="group" aria-label="Pick an ending"><button type="button" data-way="revive" aria-pressed="false"><b>Revive</b>We repair it and test it again.</button><button type="button" data-way="sell" aria-pressed="false"><b>Sell</b>We look for a new owner.</button><button type="button" data-way="retire" aria-pressed="false"><b>Retire</b>We shut it down safely.</button></div>
+        <div id="way-more" aria-live="polite" hidden><dl><div><dt>What happens next</dt><dd id="way-next"></dd></div><div><dt>What it costs</dt><dd id="way-cost"></dd></div><div><dt>What we can’t promise</dt><dd id="way-honest"></dd></div></dl><button class="btn" id="way-again" type="button">Play it again</button></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="try" class="try" aria-labelledby="h-try"><div class="wrap">
+  <div class="intro"><h2 id="h-try">Walk through it yourself</h2><p class="lede">This is where we’re heading. Bring in a made-up system as the client, then cross over and sign its verdict. No account, and nothing real.</p></div>
+  <div class="doors"><a href="#portal"><img src="img/gate.jpg" alt="" loading="lazy"><b>Be the client</b><span>Hand over a broken system, read your verdict and choose how it ends.</span><i>Open the client portal</i></a>
+  <a class="burn" href="#hades"><img src="img/hades.jpg" alt="" loading="lazy"><b>Be the signer</b><span>Step into HADES. See what the crew found, and decide if it goes out.</span><i>Tour HADES</i></a></div>
+</div></section>
+
+<section id="fixes" class="fixes" aria-labelledby="h-fixes"><div class="wrap">
+  <div class="head"><h2 id="h-fixes">What’s yours doing wrong?</h2>
+    <p class="lede">These are the problems the town is being built to take on. We start with n8n workflows and apps built with AI. Open one to see what’s often behind it.</p></div>
+  <div class="faults"><div><details name="fix"><summary><span class="what"><b>Invoice reminders</b>It sends the same message again and again</span></summary><div class="why"><p><strong>Often behind it</strong><br>Nothing limits how many times it can try.</p><p><strong>Usual size</strong><br>Standard repair, $750</p></div></details>
+<details name="fix"><summary><span class="what"><b>Lead follow-up</b>One lead gets two emails, or none</span></summary><div class="why"><p><strong>Often behind it</strong><br>It never checks for work it has already done.</p><p><strong>Usual size</strong><br>Small repair, $450</p></div></details>
+<details name="fix"><summary><span class="what"><b>Customer support</b>It gives wrong answers and sounds sure</span></summary><div class="why"><p><strong>Often behind it</strong><br>It has no trusted source to check, and no way to say “I don’t know”.</p><p><strong>Usual size</strong><br>Standard repair, $750</p></div></details>
+<details name="fix"><summary><span class="what"><b>Inbox sorting</b>Mail lands in the wrong place, or the run stops halfway</span></summary><div class="why"><p><strong>Often behind it</strong><br>Loose instructions, or one odd message it can’t handle.</p><p><strong>Usual size</strong><br>Small repair, $450</p></div></details>
+<details name="fix"><summary><span class="what"><b>Appointment booking</b>Double bookings, or the wrong hour</span></summary><div class="why"><p><strong>Often behind it</strong><br>Time zones, or no look at the calendar before it books.</p><p><strong>Usual size</strong><br>Small repair, $450</p></div></details>
+<details name="fix"><summary><span class="what"><b>Answers from your documents</b>It makes things up or quotes an old version</span></summary><div class="why"><p><strong>Often behind it</strong><br>The search brings back the wrong pages.</p><p><strong>Usual size</strong><br>Standard repair, $750</p></div></details>
+<details name="fix"><summary><span class="what"><b>CRM and spreadsheet updates</b>It says “done” and nothing was saved</span></summary><div class="why"><p><strong>Often behind it</strong><br>A step failed and nobody was told.</p><p><strong>Usual size</strong><br>Small repair, $450</p></div></details></div>
+<div><details name="fix"><summary><span class="what"><b>Reports and research</b>Numbers that aren’t in your data</span></summary><div class="why"><p><strong>Often behind it</strong><br>The model fills the gaps by guessing.</p><p><strong>Usual size</strong><br>Standard repair, $750</p></div></details>
+<details name="fix"><summary><span class="what"><b>Posting content</b>Something went out that nobody approved</span></summary><div class="why"><p><strong>Often behind it</strong><br>There’s no stop where a person says yes.</p><p><strong>Usual size</strong><br>Small repair, $450</p></div></details>
+<details name="fix"><summary><span class="what"><b>Orders and stock</b>Orders repeated or dropped</span></summary><div class="why"><p><strong>Often behind it</strong><br>Two runs at once, or a retry with no memory.</p><p><strong>Usual size</strong><br>Standard repair, $750</p></div></details>
+<details name="fix"><summary><span class="what"><b>A surprise AI bill</b>Costs jumped and nobody knows why</span></summary><div class="why"><p><strong>Often behind it</strong><br>Long histories sent on every call, or a hidden loop.</p><p><strong>Usual size</strong><br>Standard repair, $750</p></div></details>
+<details name="fix"><summary><span class="what"><b>Too much access</b>It can delete or send more than it should</span></summary><div class="why"><p><strong>Often behind it</strong><br>One key opens everything.</p><p><strong>Usual size</strong><br>Small repair, $450</p></div></details>
+<details name="fix"><summary><span class="what"><b>Several agents together</b>They repeat each other, argue or lose track</span></summary><div class="why"><p><strong>Often behind it</strong><br>Nobody owns the decision, and things get lost between them.</p><p><strong>Usual size</strong><br>Large repair, from $1,750</p></div></details>
+<details name="fix"><summary><span class="what"><b>A system nobody uses</b>It runs, and it doesn’t help</span></summary><div class="why"><p><strong>Often behind it</strong><br>It was built for the wrong job.</p><p><strong>Usual size</strong><br>Safe shutdown, $450</p></div></details></div></div>
+</div></section>
+
+<section class="crew" id="crew" aria-labelledby="h-crew"><div class="wrap">
+  <img src="img/desk.jpg" width="1200" height="670" loading="lazy" alt="A figure made of smoke waits at a lamplit desk with a verdict ready to sign.">
+  <div><h2 id="h-crew">A crew reads it. A person signs it.</h2>
+    <p class="lede">Plenty of people will patch a workflow. Here you’ll get a decision with a name on it, and a record of how it was made.</p>
+    <dl><div><dt>Ag3nt24</dt><dd>Our own crew of AI agents for failed systems. It ties each finding to the step that caused it, then suggests the next move.</dd></div>
+    <div><dt>HADES</dt><dd>The control room. Nothing the crew suggests goes ahead until a person signs or denies it.</dd></div></dl>
+    <p><a href="ag3nt24/">Meet Ag3nt24 and HADES</a></p>
+    <p class="quiet">Ag3nt24 and HADES are still being built. Until they’re ready, Lawrence does the reading himself, working with Claude.</p></div>
+</div></section>
+
+<section id="checkup" class="offer" aria-labelledby="h-offer"><div class="wrap">
+  <div><h2 id="h-offer">The first thing on offer will be a checkup</h2>
+    <p class="lede">One n8n workflow, or one app built with a tool like Replit or Lovable. You get a written verdict on what broke and what we’d do about it, signed by a person.</p>
+    <ul class="get"><li><b>What broke</b>Named in plain words, with the step where it happens.</li><li><b>What to do</b>Revive it, sell it or retire it, and why.</li><li><b>Its stone</b>It shows only how the system failed, unless you choose to share more.</li></ul></div>
+  <div class="price"><p class="sum">$199</p><p>A test price for one system. It may change.</p><p class="soon"><strong>We’re still building the town.</strong> You can’t order a checkup yet, and nothing on this page takes your details.</p><p class="ask">Got a system you don’t trust? Tell me about it.</p><p><a class="btn" href="mailto:menokoog@gmail.com">menokoog@gmail.com</a></p><p>Or visit <a class="site" href="https://classhuman.org" target="_blank" rel="noopener">classhuman.org</a></p></div>
+<div class="after"><h3>If you want the next step</h3><p class="quiet">The $199 comes off whichever one you pick. You get your fixed price with the verdict, and nothing starts until you say yes.</p>
+    <dl><div><dt>Small repair<span>One fault, fixed and tested</span></dt><dd>$450</dd></div><div><dt>Standard repair<span>Up to three linked faults</span></dt><dd>$750</dd></div><div><dt>Large repair<span>Several agents, or a core part rebuilt</span></dt><dd>from $1,750</dd></div><div><dt>Safe shutdown<span>A signed checklist, and the good parts saved</span></dt><dd>$450</dd></div></dl>
+    <p class="quiet">Planned prices in US dollars, before sales tax. They may change.</p></div>
+</div></section>
+
+<section id="faqs" class="faqs" aria-labelledby="h-faqs"><div class="wrap">
+  <div class="head"><h2 id="h-faqs">Questions, answered</h2>
+    <p class="lede">Something missing? Write to <a href="mailto:menokoog@gmail.com">menokoog@gmail.com</a>.</p></div>
+  <div class="group"><h3>The checkup</h3><div><details><summary>Can I order a checkup today?</summary><p>Not yet. We’re still building the town, and nothing on this page takes your details. If you have a system you don’t trust, write to <a href="mailto:menokoog@gmail.com">menokoog@gmail.com</a> and tell us what it was supposed to do. Please don’t send the file yet.</p></details>
+<details><summary>What will I get?</summary><p>A written verdict in five working days, signed by a person. It says what works, what’s broken and what’s unsafe, with the step where each problem happens. It ends with one answer: revive it, sell it or retire it, and a fixed price for the next step.</p></details>
+<details><summary>Which systems do you take?</summary><p>n8n workflows first, with or without an AI agent in them. We also take apps built with a tool like Replit or Lovable, and that checkup covers up to five of the biggest problems. Agents written in Python or TypeScript will be by appointment, and that checkup is $499.</p></details>
+<details><summary>What don’t you take on?</summary><p>Systems that decide on medical care, credit, hiring or legal matters. Files with patient records or card numbers. Anything you don’t own or can’t share. We don’t do emergency or overnight support either.</p></details>
+<details><summary>What if it isn’t worth fixing?</summary><p>The verdict will say so. We can help you shut it down safely and save the parts worth keeping.</p></details>
+</div></div>
+  <div class="group"><h3>Your file</h3><div><details><summary>What do I need to send?</summary><p>The file you export from n8n, or a copy of your app’s code, and one line on what the system was supposed to do. Take out keys, logins and customer details first. We’ll never need your password.</p></details>
+<details><summary>Will you run my system?</summary><p>No. We read it for a checkup and never run it. Some problems only show up when a system runs for real, so a checkup can’t promise to find everything.</p></details>
+<details><summary>Does an AI read my file?</summary><p>Yes. An AI model helps read it, after we mask the keys and email addresses we find. AWS and Anthropic handle it for us, and Anthropic may keep what it reads for up to 30 days. A person still decides and signs.</p></details>
+<details><summary>What happens to my file afterwards?</summary><p>We delete our copy 30 days after the verdict is signed. The signed record stays, and so does your line on what the system was for.</p></details>
+<details><summary>Will people know it was mine?</summary><p>No. A public stone shows only how the system failed. It says more only if you choose to share more. We may use the kind of failure in a public lesson, always with made-up data.</p></details>
+</div></div>
+  <div class="group"><h3>Paying</h3><div><details><summary>How does paying work?</summary><p>You’d pay $199 for the checkup first. If you want a repair, the $199 comes off its price. You pay half to start and the other half when the test we agreed on passes.</p></details>
+<details><summary>What if you can’t work out what’s wrong?</summary><p>Then you don’t pay for the checkup. If we can’t give you a verdict, you get your $199 back.</p></details>
+<details><summary>Will the price change once you start?</summary><p>No. You get a fixed price with the verdict, and nothing starts until you say yes. Sales tax is added where it applies.</p></details>
+<details><summary>Can you sell my system for me?</summary><p>Not yet. That way out isn’t open, and we’ll never promise a buyer.</p></details>
+</div></div>
+  <div class="group"><h3>The people</h3><div><details><summary>Who signs the verdict?</summary><p>Lawrence Jefferson II. He runs classHuman AI LLC in Washington State. Ag3nt24 will read and suggest, and HADES will hold every suggestion until he signs or denies it.</p></details>
+<details><summary>Is anything on this page real?</summary><p>The idea and the prices we’re planning are. The stones, the cases, the client portal and the HADES tour are made up to show how it will work.</p></details>
+</div></div>
+</div></section>
+</main>
+<footer class="site-only"><div class="wrap"><nav aria-label="Page sections"><a href="#town">The town</a><a href="#case">A sample case</a><a href="#try">Try it</a><a href="#fixes">What we fix</a><a href="#crew">How we work</a><a href="#checkup">Prices</a><a href="#faqs">FAQs</a><a href="ag3nt24/">Ag3nt24 and HADES</a><a href="#top">Back to the top</a></nav><p class="motto">Love all humans always</p>
+  <p class="quiet">T0mbSt0n3 T0wn is being built by <a href="https://classhuman.org" target="_blank" rel="noopener">classHuman AI</a>. Every system, stone and verdict on this page is made up.</p>
+  <button class="btn" id="motion" type="button" aria-pressed="true">Motion is on</button></div></footer>
+<div id="portal" class="portal" hidden><header class="room-bar"><div class="wrap"><a class="brand" href="#top"><svg aria-hidden="true" width="20" height="24" style="flex:none" viewBox="0 0 20 24" fill="none" stroke="#d9ab55" stroke-width="1.6" stroke-linejoin="round"><path d="M3 22V9a7 7 0 0 1 14 0v13M1 22h18M7 11h6M7 15h4"/></svg><span>T<span style="font-family: Figtree, sans-serif">0</span>mbSt<span style="font-family: Figtree, sans-serif">0</span>n<span style="font-family: Figtree, sans-serif">3</span> T<span style="font-family: Figtree, sans-serif">0</span>wn</span></a><span class="tag">Demo</span><button class="reset" type="button" data-reset aria-label="Start the demo over"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg><span>Start over</span></button><a href="#try">Leave</a></div></header><main id="portal-room"></main></div>
+<div id="hades" class="hades" hidden><canvas class="at-gate" data-fire="gate" aria-hidden="true"></canvas><canvas class="at-desk" data-fire="room" aria-hidden="true"></canvas>
+<header class="room-bar"><div class="wrap"><a class="brand" href="#top"><img src="img/hades-mark.png" alt="" width="34" height="34">HADES</a><span class="tag">Demo</span><button class="reset" type="button" data-reset aria-label="Start the demo over"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg><span>Start over</span></button><a href="#portal">Client<span class="more">’s side</span></a><a href="#try">Leave</a></div></header>
+<main><div class="gate"><h1 tabindex="-1">Nothing leaves here unsigned.</h1><p>HADES is the control room of T0mbSt0n3 T0wn. The crew brings its findings here, and a person decides. Today that’s you.</p><div class="row"><button class="btn oath" type="button" data-u="enter">Take the tour</button><button class="btn" type="button" data-u="look">Go straight to the desk</button></div></div>
+<div class="shell"><div class="side"><nav class="rail" aria-label="HADES screens"><button type="button" data-at="pipeline">Pipeline</button><button type="button" data-at="telemetry">Telemetry</button><button type="button" data-at="queue">Queue</button><button type="button" data-at="ledger">Ledger</button><button type="button" data-at="roster">Roster</button></nav><aside class="coach" aria-label="Tour" hidden><small></small><b></b><p></p><div class="acts"><button class="btn" type="button" data-u="stop">Stop</button><button class="btn" type="button" data-u="prev">Back</button><button class="btn" type="button" data-u="next">Next</button></div></aside></div>
+<div><div class="desk-head"><div><p class="now-on"></p><h1 tabindex="-1"></h1></div><button class="btn" type="button" data-u="tour">Take the tour</button></div><div class="desk"></div></div></div></main>
+</div>
+<script src="js/core.js"></script><script src="js/data.js"></script><script src="js/stone.js"></script><script src="js/world.js"></script><script src="js/agent.js"></script><script src="js/smoke.js"></script><script src="js/arrival.js"></script><script src="js/endings.js"></script><script src="js/hero.js"></script><script src="js/town.js"></script><script src="js/walk.js"></script><script src="js/page.js"></script><script src="js/nav.js"></script><script src="js/cases.js"></script><script src="js/portal.js"></script><script src="js/control.js"></script><script src="js/rooms.js"></script>
+</body></html>

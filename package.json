@@ -1,0 +1,19 @@
+{
+  "name": "t0mbst0n3-t0wn",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "types": "tsc",
+    "test": "playwright test",
+    "check": "npm run types && npm test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^22.0.0",
+    "typescript": "7.1.2"
+  }
+}
