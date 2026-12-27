@@ -35,3 +35,12 @@ test('public pages keep private things private', async ({ page }) => {
     expect(await response?.text()).not.toMatch(/github\.com|claude\.ai|open.source|localhost|\bsk-[a-z0-9-]{12}/i);
   }
 });
+
+test('search engines may list both demos but not the missing-page page', async ({ page }) => {
+  for (const [path] of PAGES) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  }
+  const missing = await page.request.get(new URL('404.html', page.url()).href);
+  expect(await missing.text()).toContain('<meta name="robots" content="noindex">');
+});
