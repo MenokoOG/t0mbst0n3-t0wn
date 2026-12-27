@@ -62,3 +62,13 @@ test('start over clears the case', async ({ page }) => {
   await page.click('#portal [data-reset]');
   await expect(page.locator('[data-file=booking]')).toBeVisible();
 });
+
+for (const hash of ['constructor', 'toString', '__proto__']) {
+  test(`an address ending in #${hash} still shows the town`, async ({ page }) => {
+    await page.goto(`#${hash}`);
+    await expect(page).toHaveTitle('T0mbSt0n3 T0wn demo');
+    await expect(page.locator('h1').first()).toBeVisible();
+    await expect(page.locator('#portal')).toBeHidden();
+    await expect(page.locator('#hades')).toBeHidden();
+  });
+}
