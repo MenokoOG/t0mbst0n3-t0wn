@@ -17,6 +17,7 @@
   const role = (i) => { list.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); face.querySelector('h3').textContent = D.roles[i][0]; face.querySelector('.field-name').textContent = D.roles[i][1]; face.querySelector('.tell').textContent = TELL[i]; };
   list.onclick = (e) => { const b = e.target.closest('button'); if (b) role(+b.dataset.role); };
   attempt(0); role(1);
+  $('#in-service').textContent = D.inService();
 
   document.querySelectorAll('.copy').forEach((b) => { b.onclick = async () => { const p = b.parentElement.querySelector('p'); try { await navigator.clipboard.writeText(p.textContent); b.textContent = 'Copied'; } catch (e) { const r = document.createRange(); r.selectNodeContents(p); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Selected. Copy it now'; } setTimeout(() => { b.textContent = 'Copy this'; }, 2600); }; });
 

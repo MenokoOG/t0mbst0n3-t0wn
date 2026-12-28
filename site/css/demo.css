@@ -85,3 +85,12 @@ h1:focus{outline:none}
 .roles b{font:500 17px var(--head)}.hades .tag::before{background:#ff9a55}.hades .tag{background:none;border:0}
 .gate h1{font-weight:400;letter-spacing:-.03em}.brand img{flex:none}
 @media(max-width:900px){.rail button{border-left:0;border-bottom:1px solid #3a1c14}.rail [aria-current]{border-left:0;border-bottom:2px solid #f2b95c}}
+
+/* Sign-in, stopped stages and one chain for each case */
+.signin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;max-width:520px;padding:20px;border:1px solid #4a2519;border-radius:2px;background:rgba(20,13,13,.9)}
+.signin h2,.signin .quiet{grid-column:1/-1}.signin h2{font:500 20px/1.2 var(--head)}.signin label{display:grid;gap:6px;font-weight:600}.signin label:first-of-type{grid-column:1/-1}
+.signin input{width:100%;min-height:48px;padding:8px 14px;border:1px solid #8a6a5e;border-radius:2px;background:#0b0808;color:#f4ece6;font:400 16px var(--mono)}.gate .signin .quiet{font-size:16px}
+.stages .halted::before{background:#ff6a52;border-color:#ff6a52}.stages .halted{color:#ff9a86}.stages .unused::before{border-style:dashed}
+.case-no{font:500 17px var(--head);color:#ffb27c;margin-top:6px}.chain .DENY{color:#ff6a52}
+@media(max-width:900px){.gate{padding-top:330px}}
+@media(max-width:480px){.signin{grid-template-columns:minmax(0,1fr);padding:16px}}
