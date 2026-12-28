@@ -1,4 +1,4 @@
-/* The client’s own stone and the thin line of the hall, drawn on a 2D canvas.
+/* The hall, the arrival, the stones and the client’s own stone, drawn on a 2D canvas.
    Both follow the motion button, stop when off screen, and drop glow before threads when frames run slow. */
 (function () {
   'use strict';
@@ -485,6 +485,128 @@
     return out;
   }
 
+  /* ================= the arrival ================= */
+  const LEN = 11, HOLD = 0.5, SIGN = 2.6;
+  /* Seconds. Each beat ends before the next one asks for attention. */
+  const BEAT = { cross: 3.4, show: [2.6, 6.7], go: [6.0, 7.5], stand: [6.3, 7.7], glass: [7.85, 9.55], etch: [9.55, 10.45] };
+  const glide = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+  const WORDS = { loop: ['Runaway', 'loop'], stuck: ['Stuck', 'agent'], halluc: ['Tool', 'hallucination'], none: ['Not known yet'] };
+  const STONE = { loop: 'loop', stuck: 'loop', halluc: 'tools', none: 'plain' };
+
+  function arrival(canvas, opt) {
+    opt = opt || {};
+    const st = { T: reduced.matches && opt.auto !== false && !opt.gate ? LEN : 0, playing: false, begun: false, fail: opt.fail || 'loop', signed: false, g: 0, hold: 0, ring: opt.gate ? 0 : -1 };
+    let c, plot, turn, R, dir;
+    const pos = (T) => {
+      if (st.ring >= 0) { const a = st.ring - (st.T - T) * 1.9; return [turn[0] + R * Math.sin(a), turn[1] + R * 1.05 * Math.cos(a)]; }
+      T = clamp(T, 0, LEN);
+      const e = 0.5 - 0.5 * Math.cos(Math.PI * clamp((T + 0.35) / (BEAT.cross + 0.35))), z0 = 1 / lerp(1 / 30, 1 / turn[1], e);
+      let x = lerp(0, turn[0], smooth(0.5, BEAT.cross, T)) + 0.3 * Math.sin(T * 1.4) * smooth(0, 1, T) * (1 - smooth(1.8, 3.2, T)), z = z0;
+      if (st.fail === 'loop') {
+        const amp = smooth(2.6, 3.7, T) * (1 - smooth(5.7, 6.9, T)), ph = TAU * 1.75 * glide(2.0, 7.2, T);
+        x += amp * R * Math.sin(ph); z += amp * R * 1.05 * Math.cos(ph);
+      } else if (st.fail === 'stuck') {
+        const u = clamp((T - 3.2) / 2.9), a = 0.5 - 0.5 * Math.cos(TAU * 2 * u);
+        x += dir[0] * a * R * 0.8; z += dir[1] * a * R * 0.8;
+      } else { x += 0.05 * Math.sin((T - 3.0) * 1.6) * smooth(2.8, 3.6, T) * (1 - smooth(5.7, 6.5, T)); }
+      const m = st.fail === 'none' ? smooth(3.4, 7.2, T) : smooth(BEAT.go[0], BEAT.go[1], T);
+      return [lerp(x, plot[0], m), lerp(z, plot[1], m)];
+    };
+    const scene = {
+      layout(h) {
+        const small = h.w < 700, Z = 6, room = opt.room ? opt.room(h) : null;
+        const k = room ? Math.min((room.low - room.top) / 2.52, h.w * (small ? 0.47 : 0.17)) : small ? Math.min(h.w * 0.47, h.h * 0.3) : Math.min(h.h * 0.262, h.w * 0.17);
+        c = { x: 0, y: 1.32, f: k * Z, vx: h.w * (small ? 0.4 : 0.575), hy: room ? room.low - 1.36 * k : h.h * (small ? 0.475 : 0.485) };
+        plot = [((small ? h.w * 0.585 : h.w * 0.775) - c.vx) / k, Z]; turn = [small ? 0.12 : 0.55, 7.6]; R = small ? 0.72 : 1.0;
+        const dx = plot[0] - turn[0], dz = plot[1] - turn[1], l = Math.hypot(dx, dz); dir = [dx / l, dz / l];
+        scene.rows = aisle(small ? [-2.9, 3.4, -5.8, 6.3, -8.7, 9.2, -11.6, 12.1] : [-3.1, 3.7, -6, 6.7, -8.6, 9.1, -11.4, 11.9, -14.2, 14.7], small ? [19, 17, 21] : [19, 15.5, 20, 17, 22, 18, 23], 5.2, 14, 8);
+      },
+      back(b, h) {
+        hall(b, h.w, h.h, c, scene.rows);
+        door(b, c, 0, 40, 1.7, 2.5, SILVER, 0.75);
+        /* the empty plot */
+        const a = 0.6, z1 = plot[1] - 0.17, z2 = plot[1] + 0.17, y1 = py(c, 0, z1), y2 = py(c, 0, z2);
+        b.strokeStyle = col(BLUE, 0.55); b.lineWidth = 1; b.beginPath();
+        b.moveTo(px(c, plot[0] - a, z1), y1); b.lineTo(px(c, plot[0] + a, z1), y1);
+        b.lineTo(px(c, plot[0] + a, z2), y2); b.lineTo(px(c, plot[0] - a, z2), y2); b.closePath(); b.stroke();
+        b.fillStyle = col(BLUE, 0.045); b.fill(); if (opt.veil) opt.veil(b, h);
+      },
+      draw(ctx, h) {
+        const T = st.T, k = smooth(BEAT.stand[0], BEAT.stand[1], T), set = smooth(BEAT.glass[0], BEAT.glass[1], T), g = st.g, clip = set * 2.42;
+        let reach = 0; if (st.fail === 'halluc') reach = Math.max(smooth(2.8, 3.8, T) * (1 - smooth(4.1, 4.7, T)) * 0.82, smooth(4.6, 5.5, T) * (1 - smooth(5.8, 6.7, T)));
+        const S = { pos: (l) => pos(T - l), k: k, H: lerp(1.68, 1.62, k), width: 0.8, gold: g, clock: h.reduced() ? 3 : h.clock, n: h.threads(), alpha: st.ring >= 0 ? 1 : smooth(0, 0.7, T), fail: st.fail, reach: reach, press: 0 };
+        if (st.fail === 'stuck') S.press = 0.5 - 0.5 * Math.cos(TAU * 2 * clamp((T - 3.2) / 2.9));
+        const stone = { x: plot[0], z: plot[1] - 0.17, kind: STONE[st.fail], p: g, w: 1.2, h: 2.4, d: 0.34 };
+        const p = S.pos(0), kk = c.f / p[1], lc = mix(BLUE, GOLD, g);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        blob(ctx, px(c, p[0], p[1]), py(c, 0, p[1]), kk * 1.15, kk * 0.24, [[0, col(lc, 0.26 * S.alpha)], [0.4, col(lc, 0.08 * S.alpha)], [1, col(lc, 0)]]);
+        blob(ctx, px(c, p[0], p[1]), py(c, 0.95, p[1]), kk * 1.0, kk * 1.4, [[0, col(lc, 0.12 * S.alpha)], [1, col(lc, 0)]]);
+        ctx.restore();
+        if (st.fail === 'stuck') { /* the step it can't get past */
+          const a = smooth(2.7, 3.4, T) * (1 - smooth(6.1, 6.8, T)), q = [turn[0] + dir[0] * R * 1.08, turn[1] + dir[1] * R * 1.08], nx = -dir[1], nz = dir[0];
+          if (a > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; [[5, 0.12], [1.4, 0.9]].forEach((l) => { ctx.lineWidth = l[0]; ctx.strokeStyle = col(GOLD, a * l[1] * (0.55 + 0.45 * S.press)); ctx.beginPath(); ctx.moveTo(px(c, q[0] - nx * 0.55, q[1] - nz * 0.55), py(c, 0, q[1] - nz * 0.55)); ctx.lineTo(px(c, q[0] + nx * 0.55, q[1] + nz * 0.55), py(c, 0, q[1] + nz * 0.55)); ctx.stroke(); }); ctx.restore(); }
+        }
+        if (set > 0) slab(ctx, c, stone, { mirror: true, alpha: 0.34 * smooth(0, 0.3, set), clip: clip, glass: true });
+        agent(ctx, c, S, { mirror: true, alpha: 0.24 });
+        trail(ctx, c, S, st.fail === 'loop' ? 2.5 : 1.7);
+        if (set > 0) slab(ctx, c, stone, { part: 'back', glass: true, clip: clip, gold: g });
+        h.bloom((b) => agent(b, c, S, { fat: 3.2, bare: true, dim: 0.8 }), 1);
+        agent(ctx, c, S);
+        if (set > 0) {
+          slab(ctx, c, stone, { part: 'front', glass: true, clip: clip, gold: g });
+          if (set < 1) { /* the surface of the glass as it rises */
+            const y = py(c, clip, stone.z), x0 = px(c, stone.x - 0.6, stone.z), w = 1.2 * c.f / stone.z, a = Math.pow(Math.sin(Math.PI * set), 0.5), y2 = py(c, clip, stone.z + 0.34);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = col(SILVER, 0.1 * a); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y); ctx.lineTo(px(c, stone.x + 0.6, stone.z + 0.34), y2); ctx.lineTo(px(c, stone.x - 0.6, stone.z + 0.34), y2); ctx.closePath(); ctx.fill();
+            blob(ctx, x0 + w / 2, y, w * 0.62, 20, [[0, col(SILVER, 0.3 * a)], [1, col(SILVER, 0)]]);
+            ctx.fillStyle = col(SILVER, 0.95 * a); ctx.fillRect(x0, y - 0.7, w, 1.4); ctx.restore();
+          }
+          seam(ctx, c, stone, smooth(0.0, 0.25, set) * lerp(0.55, 1, g), g);
+          const ks = c.f / stone.z, cx = px(c, stone.x, stone.z), W1 = ['Not known yet'], W2 = WORDS[st.fail];
+          const topY = py(c, 1.98, stone.z), s1 = fit(ctx, W1, ks * 0.9, ks * 0.16);
+          etch(ctx, W1, cx, topY, s1, SILVER, smooth(BEAT.etch[0], BEAT.etch[1], T), 1 - smooth(0, 0.42, g), 1);
+          if (g > 0.3) {
+            const loopy = STONE[st.fail] === 'loop', s2 = fit(ctx, W2, ks * (loopy ? 0.62 : 0.8), ks * 0.17);
+            etch(ctx, W2, loopy ? cx : px(c, stone.x - (st.fail === 'halluc' ? 0.03 : 0), stone.z), loopy ? py(c, 1.8, stone.z) - s2 * 0.2 : py(c, 2.1, stone.z), s2, PALEGOLD, smooth(0.4, 1, g), 1, 1);
+          }
+        }
+      },
+      step(dt, h) {
+        let busy = false;
+        if (st.ring >= 0 && !st.playing) st.ring += dt * 1.9;
+        else if (st.playing) {
+          busy = true;
+          if (st.T < LEN) st.T = Math.min(LEN, st.T + dt); else if (opt.sign) { st.hold += dt; if (st.hold >= HOLD) st.signed = true; }
+          if (st.T >= LEN && (!opt.sign || st.g >= 1)) st.playing = false;
+        }
+        const goal = st.signed ? 1 : 0;
+        if (st.playing && st.g !== goal) { busy = true; const v = dt / (goal ? 2.6 : 0.7); st.g = goal ? Math.min(1, st.g + v) : Math.max(0, st.g - v); }
+        if (busy) tell();
+        return busy;
+      },
+      seen() { if (!st.begun && opt.auto !== false) { if (reduced.matches) api.seek(api.end); else { st.begun = true; st.playing = true; tell(); } } },
+      reduce() { if (reduced.matches && opt.auto !== false) api.seek(api.end); }
+    };
+    const tell = () => { if (opt.onTime) opt.onTime(st.T < LEN ? st.T : LEN + (st.g ? HOLD + st.g * SIGN : Math.min(st.hold, HOLD)), st.playing); };
+    let api = null; const h = host(canvas, scene);
+    api = {
+      end: LEN + (opt.sign ? HOLD + SIGN : 0),
+/* Any moment, from the first light to the signed stone. */
+      seek(t, go) {
+        st.begun = true; st.playing = !!go; st.T = clamp(t, 0, LEN); st.hold = t > LEN ? Math.min(t - LEN, HOLD) : 0;
+        st.g = t >= api.end - 0.01 && opt.sign ? 1 : clamp((t - LEN - HOLD) / SIGN); st.signed = st.g > 0; tell(); if (go) h.now(); else h.paint();
+      },
+      choose(f) { st.fail = f; h.stale = true; },
+      /* From the gate: leaves the circle at the same point the arrival is on it. */
+      enter() {
+        if (st.ring >= 0) { let best = 3.8, gap = 9; for (let T = 3.7; T < 5.6; T += 0.01) { const p = TAU * 1.75 * glide(2.0, 7.2, T), d = Math.abs(((p - st.ring) % TAU + TAU * 1.5) % TAU - Math.PI); if (d < gap) { gap = d; best = T; } } st.T = best; st.ring = -1; }
+        st.begun = true; if (reduced.matches) st.T = LEN; else st.playing = true; tell(); h.now();
+      },
+      state: st, host: h, destroy: h.destroy
+    };
+    tell(); return api;
+  }
+
   /* ================= the client app: the hall as one thin line ================= */
   function horizon(canvas, opt) {
     let c, now = opt.now; const at = opt.at;
@@ -613,8 +735,34 @@
       ctx.restore();
     }
     const h = host(canvas, scene);
-    return { hall(on) { if (!!opt.hall === on) return; opt.hall = on; h.size(); }, replay() { if (!v.end || held()) return; m.rew = 1; h.now(); }, show(n) { if (JSON.stringify(n) === JSON.stringify(v)) return; const words = JSON.stringify(n.words) !== JSON.stringify(v.words); old = v; v = n; m.w = words ? 0 : 1; if (n.end) { last = n.end; m.wait = 0.35; } if (reduced.matches) { Object.assign(m, aim()); m.set = v.set; m.w = 1; m.T = v.end ? REST : 0; } h.now(); }, destroy: h.destroy, host: h };
+    return { hall(on) { if (!!opt.hall === on) return; opt.hall = on; h.size(); }, replay() { if (!v.end || held()) return; m.rew = 1; h.now(); }, show(n) { if (JSON.stringify(n) === JSON.stringify(v)) return; const words = JSON.stringify(n.words) !== JSON.stringify(v.words); old = v; v = n; m.w = words ? 0 : 1; if (n.end) { if (old.end && old.end !== n.end) m.T = 0; last = n.end; m.wait = 0.35; } if (reduced.matches) { Object.assign(m, aim()); m.set = v.set; m.w = 1; m.T = v.end ? REST : 0; } h.now(); }, destroy: h.destroy, host: h };
   }
 
-  window.TT.client = { horizon: horizon, stone: stone };
+  /* ================= one stone as a picture ================= */
+  const WORDS_AT = { loop: [0.6, 1.8, 0.17], tools: [0.96, 2.08, 0.18], state: [0.98, 1.98, 0.15], trust: [0.66, 2.42, 0.145], setup: [1.5, 0.82, 0.2] };
+  const TALLEST = 2.4;
+  /* size is how tall a round-topped stone would be. gold means signed. */
+  function picture(failure, size, dpr, tone, seed) {
+    const kind = failure.family, d = DIMS[kind], k = size / TALLEST, pad = Math.ceil(k * 0.16), w = Math.ceil(d[0] * k + pad * 2), hh = Math.ceil(d[1] * k + pad * 2), gold = tone === 'green' ? 1 : 0;
+    const el = document.createElement('canvas'), ctx = el.getContext('2d'); el.width = Math.round(w * dpr); el.height = Math.round(hh * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const z = 6, c = { x: 0, y: 1.25, f: k * z, vx: w / 2, hy: hh - pad - 1.25 * k }, s = { x: 0, z: z, kind: kind }, side = { x: 0.9, y: 1.25, f: c.f, vx: w / 2 + 0.9 * k, hy: c.hy };
+    shape(kind, d[0], d[1], 1).forEach((q) => { tracePoly(ctx, q.map((p) => [px(c, p[0], z), py(c, p[1], z)])); ctx.fillStyle = 'rgba(12,14,18,.86)'; ctx.fill(); });
+    slab(ctx, side, s, { part: 'back', glass: true, gold: gold * 0.6 });
+    const H = { loop: 1.42, tools: 1.4, state: 1.2, trust: 1.45, setup: 0.5 }[kind];
+    agent(ctx, c, { pos: () => [0, z + 0.05], k: 1, H: H, width: d[0] * 0.68, gold: gold, clock: 3 + (seed || 0), n: k < 50 ? 34 : 48, fail: failure.id === 'runaway' ? 'loop' : failure.id === 'stuck' ? 'stuck' : '', alpha: 0.86, pulse: 0.8 }, { bare: k < 34 });
+    slab(ctx, side, s, { part: 'front', glass: true, gold: gold }); seam(ctx, c, s, 0.45 + 0.4 * gold, gold);
+    const at = WORDS_AT[kind], cc = gold ? PALEGOLD : SILVER, all = failure.lines, lines = all.length > 2 && kind !== 'trust' ? [all[0] + ' ' + all[1], all[2]] : all;
+    const size1 = fit(ctx, lines, at[0] * k, at[2] * k), gap = [-0.03, 0.075];
+    if (kind === 'state') lines.forEach((t, i) => etch(ctx, [t], px(c, gap[i], z), py(c, [1.955, 1.5][i], z), size1, cc, 1, 1, 0.5));
+    else etch(ctx, lines, px(c, 0, z), py(c, at[1], z) - (kind === 'loop' ? size1 * 0.2 : 0), size1, cc, 1, 1, 0.5);
+    el.style.width = w + 'px'; el.style.height = hh + 'px'; el.setAttribute('aria-hidden', 'true'); return el;
+  }
+  /* The hall far behind the street. */
+  function distance(b, w, h, hy, k) {
+    const c = { x: 0, y: 1.3, f: k * 7, vx: w / 2, hy: hy }, xs = []; for (let i = -9; i <= 8; i++) xs.push(i * 4.2 + 2.1);
+    hall(b, w, h, c, aisle(xs, [21], 7, 8, 41), { light: 1.2 });
+  }
+
+  window.TT.client = { arrival: arrival, horizon: horizon, stone: stone, distance: distance };
+  window.TT.stonePicture = picture;
 })();

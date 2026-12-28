@@ -5,6 +5,7 @@
   const LONG = 3170, TALL = 560;
   const PLOTS = { runaway: [462, 508, 205], key: [668, 430, 172], silent: [1118, 512, 214], collapse: [1326, 440, 174], liar: [1520, 516, 205], stuck: [1996, 510, 202], amnesia: [2196, 438, 170], phantom: [2404, 514, 228], brake: [2604, 446, 176] };
   const PLACE = { gate: [215, 420, 1.5, 'The gate'], workshop: [890, 396, 1.15, 'The workshop'], desk: [1764, 396, 1.15, 'The signing desk'], out: [2900, 420, 1.5, 'The way out'] };
+  const WIDE = { loop: 0.5, tools: 0.52, state: 0.52, trust: 0.35, setup: 0.78 };
   let s = 1, dpr = 1, picked = 'runaway', family = null, seen = false, moved = false;
 
   const buttons = Object.keys(PLOTS).map((id, i) => {
@@ -17,7 +18,7 @@
   });
   Object.values(PLACE).forEach(([x, y, k, name]) => { const n = document.createElement('span'); n.className = 'sign'; n.textContent = name; n.dataset.x = x; n.dataset.y = y - 62 * k - 34; road.append(n); });
 
-  const HY = 330, sizeOf = (y) => (y - HY) / (TT.HALL.EYE / TT.HALL.HM);
+  const HY = 330, sizeOf = (y) => (y - HY) * 1.82;
   const paint = () => {
     const tall = street.clientHeight, view = street.clientWidth; s = tall / TALL; dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const long = LONG * s; road.style.width = long + 'px';
@@ -25,8 +26,7 @@
     /* far off: the hall, which slides a little as you walk */
     far.width = fw * dpr; far.height = tall * dpr; far.style.width = fw + 'px';
     const f = far.getContext('2d'); f.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const V = TT.view(fw, tall, { wide: false, sh: sizeOf(512) * s, x: fw * 0.5 + 60 * s, y: 512 * s, vx: fw * 0.5 });
-    TT.hall(f, V, { seed: 21, plot: false, skip: (m) => m.Z < 26 });
+    TT.client.distance(f, fw, tall, HY * s, sizeOf(512) * s / 2.4);
     /* near: the floor the nine stand on */
     mid.width = long * dpr; mid.height = tall * dpr; mid.style.width = long + 'px';
     const g = mid.getContext('2d'); g.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
@@ -34,7 +34,7 @@
     for (const y of [404, 472]) { const e = g.createLinearGradient(0, 0, LONG, 0); e.addColorStop(0, TT.rgba(C.blue, 0)); e.addColorStop(0.06, TT.rgba(C.blue, 0.22)); e.addColorStop(0.94, TT.rgba(C.blue, 0.22)); e.addColorStop(1, TT.rgba(C.blue, 0)); g.fillStyle = e; g.fillRect(0, y, LONG, 1); }
     for (const [x, y, k] of Object.values(PLACE)) { const h = 62 * k, [lx, ly] = TT.frame(g, x, y, h); TT.light(g, C.gold, lx, y, h * 1.3, h * 0.16, 0.5); TT.light(g, C.blue, lx, ly, h * 0.7, h * 0.9, 0.22); }
     g.globalCompositeOperation = 'source-over';
-    for (const [id, [x, y]] of Object.entries(PLOTS)) { const w = TT.SHAPES[TT.failure(id).family].w * sizeOf(y); g.fillStyle = 'rgba(4,5,7,.6)'; g.fillRect(x - w * 0.5, y, w, 26); const e = g.createLinearGradient(0, y, 0, y + 26); e.addColorStop(0, TT.rgba(C.blue, 0.1)); e.addColorStop(1, TT.rgba(C.blue, 0)); g.fillStyle = e; g.fillRect(x - w * 0.5, y, w, 26); }
+    for (const [id, [x, y]] of Object.entries(PLOTS)) { const w = WIDE[TT.failure(id).family] * sizeOf(y); g.fillStyle = 'rgba(4,5,7,.6)'; g.fillRect(x - w * 0.5, y, w, 26); const e = g.createLinearGradient(0, y, 0, y + 26); e.addColorStop(0, TT.rgba(C.blue, 0.1)); e.addColorStop(1, TT.rgba(C.blue, 0)); g.fillStyle = e; g.fillRect(x - w * 0.5, y, w, 26); }
     const veil = g.createLinearGradient(0, 470, 0, TALL); veil.addColorStop(0, 'rgba(9,11,14,0)'); veil.addColorStop(1, 'rgba(9,11,14,.7)'); g.fillStyle = veil; g.fillRect(0, 470, LONG, TALL - 470);
     air.width = view * dpr; air.height = tall * dpr;
     buttons.forEach((b) => { const [x, y] = PLOTS[b.dataset.id]; b.style.left = x * s + 'px'; b.style.top = y * s + 'px'; b.dataset.size = sizeOf(y) * s; b.dataset.done = ''; b.querySelector('.face').textContent = ''; });
@@ -59,7 +59,7 @@
     buttons.forEach((k) => k.setAttribute('aria-pressed', k === b));
     if (b.dataset.done && !b.querySelector('.green')) face(b, 'green');
     $('#stone-name').textContent = f.name; $('#stone-means').textContent = f.means; $('#stone-sign').textContent = f.sign; $('#stone-family').textContent = `${TT.families[f.family].name}. ${TT.families[f.family].shape}.`;
-    big.textContent = ''; big.append(TT.stonePicture(f, window.innerWidth < 700 ? 210 : 270, TT.dpr(400), 'green', +b.dataset.seed));
+    big.textContent = ''; big.append(TT.stonePicture(f, window.innerWidth < 700 ? 250 : 320, TT.dpr(400), 'green', +b.dataset.seed));
     if (!quiet) { const x = PLOTS[id][0] * s - street.clientWidth / 2; street.scrollTo({ left: x, behavior: TT.motion.on ? 'smooth' : 'auto' }); }
   };
 

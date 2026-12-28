@@ -9,21 +9,17 @@ const context = await browser.newContext({ viewport: { width: 1200, height: 670 
 const page = await context.newPage();
 const save = async (file, data) => { await writeFile(new URL(`../site/${file}`, import.meta.url), Buffer.from(data.split(',')[1], 'base64')); console.log(file); };
 
-/* The hall, at one moment of a case. */
-await page.goto(base); await page.waitForFunction(() => window.TT?.Arrival && document.fonts.status === 'loaded');
-const MOMENTS = { gate: { wait: 0.9 }, pay: { t: 3.2 }, workshop: { t: 8.15 }, desk: { t: 13.9 }, out: { t: 13.9, end: 'revive' } };
-for (const [name, m] of Object.entries(MOMENTS)) {
-  const data = await page.evaluate(async (o) => {
-    const TT = window.TT; await TT.fontsReady;
-    const W = 1200, H = 670, c = TT.canvas(W, H), g = c.getContext('2d');
-    const L = TT.view(W, H, { wide: true, sh: 400, x: W * 0.64, y: H * 0.88, vx: W * 0.36, under: 54 }); L.light = [W * 0.92, L.hy];
-    TT.hall(g, L, { seed: 9, open: 4, skip: (k) => Math.abs(k.x - L.x) < 120 && k.Z < 30 });
-    const act = new TT.Arrival(L, TT.failure('runaway'), 1), end = o.end ? new TT.Ending(o.end, act, L) : null;
-    if (end) end.mood(TT.ENDING[o.end]);
-    if (o.wait != null) act.wait(g, o.wait, 2); else act.draw(g, o.t, 2);
-    if (end) end.draw(g, TT.ENDING[o.end], 2);
-    return c.toDataURL('image/jpeg', 0.88);
-  }, m);
+/* The town, at one moment of a case. */
+await page.goto(base); await page.waitForFunction(() => window.TT?.client && document.fonts.status === 'loaded');
+for (const name of ['gate', 'desk', 'out']) {
+  const data = await page.evaluate(async (what) => {
+    const { client, fontsReady } = window.TT; await fontsReady;
+    const el = document.createElement('canvas'); el.style.cssText = 'position:fixed;left:0;top:0;width:1200px;height:670px;z-index:99'; document.body.append(el);
+    const signed = { kind: 'loop', words: ['Runaway', 'loop'], tone: 'gold', signed: true, set: 1 };
+    if (what === 'gate') client.arrival(el, { auto: false }).seek(4.3); else client.stone(el, { hall: true, still: true, view: what === 'out' ? { ...signed, end: 'revived' } : signed });
+    await new Promise((done) => setTimeout(done, 700));
+    const url = el.toDataURL('image/jpeg', 0.88); el.remove(); return url;
+  }, name);
   await save(`img/${name}.jpg`, data);
 }
 

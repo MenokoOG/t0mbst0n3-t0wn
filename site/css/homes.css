@@ -1,7 +1,7 @@
 /* The homes page. It borrows the client portal's room, trail and bill. */
-.homes-head{max-width:1240px;margin-inline:auto;padding:44px var(--gut) 8px;display:grid;gap:16px}
+.homes-head{max-width:1440px;margin-inline:auto;padding:44px var(--gut) 8px;display:grid;gap:16px}
 .homes-head h1{font-size:clamp(36px,4.6vw,60px)}.homes-head .note{max-width:62ch}
-.homes-grid{max-width:1240px;margin-inline:auto;padding:28px var(--gut) 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:36px 56px;align-items:start}
+.homes-grid{max-width:1440px;margin-inline:auto;padding:28px var(--gut) 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:36px 56px;align-items:start}
 .homes-list{display:grid;gap:16px}
 .jobs{display:flex;flex-wrap:wrap;gap:0 24px}.jobs button{position:relative;min-height:44px;padding:0;border:0;background:none;font:400 16px var(--head);color:var(--quiet)}.jobs button:hover{color:#fff}
 .jobs [aria-pressed=true]{color:var(--ink);font-weight:600}.jobs [aria-pressed=true]::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--gold)}
@@ -14,7 +14,7 @@
 .lot-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px}.lot-cols section{display:grid;gap:8px;align-content:start;color:var(--soft)}.lot-cols h3{color:var(--quiet);font-size:16px}
 .stays{display:grid;gap:8px}.stays li{padding-left:28px;position:relative;color:var(--soft)}.stays li::before{content:'';position:absolute;left:4px;top:12px;width:12px;height:1px;background:var(--quiet)}
 .story{grid-template-columns:repeat(3,minmax(0,1fr))}
-.homes-foot{max-width:1240px;margin-inline:auto;padding:8px var(--gut) 72px}
+.homes-foot{max-width:1440px;margin-inline:auto;padding:8px var(--gut) 72px}
 /* the sealed room a file enters at the gate */
 .sealed{display:grid;gap:12px;border:1px solid var(--cyan);border-radius:2px;padding:18px}.sealed h2{display:flex;align-items:center;gap:12px}.sealed svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--cyan);stroke-width:1.5}
 .doors.three{grid-template-columns:repeat(3,minmax(0,1fr))}
