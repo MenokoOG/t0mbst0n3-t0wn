@@ -13,7 +13,7 @@
 
   const STOPS = ['The gate', 'Workshop', 'Signing desk', 'The way out'], AT = [0, 0, 1, 2, 2, 3, 3, 3], ART = ['gate', 'pay', 'workshop', 'desk', 'desk', 'out', 'workshop', 'out'];
   const stops = (n) => `<ol class="trail" aria-label="Where the case is">${STOPS.map((s, i) => `<li class="${i < AT[n] || n === 7 ? 'past' : i === AT[n] ? 'here' : ''}"${i === AT[n] && n !== 7 ? ' aria-current="step"' : ''}>${s}</li>`).join('')}</ol>`;
-  const scene = (n) => `<div class="view-in" aria-hidden="true"><img src="img/${ART[n]}.jpg" alt="" width="1200" height="670"><img class="drift" src="img/drift.webp" alt=""></div>`;
+  const scene = (n) => `<div class="view-in" aria-hidden="true"><img src="img/${ART[n]}.jpg" alt="" width="1200" height="670"></div>`;
   const page = (n, title, lede, body, under = '') => `<div class="room"><div class="left">${stops(n)}${scene(n)}<h1 tabindex="-1">${title}</h1><p class="lede">${lede}</p>${under}</div><div class="right">${body}</div></div>`;
   const facts = (list) => `<dl class="facts">${list.map(([a, b, k]) => `<div${k ? ` class="${k}"` : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 

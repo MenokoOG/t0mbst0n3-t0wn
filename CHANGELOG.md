@@ -5,3 +5,10 @@
 - First public version of both demos, with browser tests and GitHub Pages deploys.
 - Fixed: an address ending in a word like `#constructor` no longer blanks the town page.
 - Announced: both demo pages drop the `noindex` line, so search engines may list them. The missing-page page keeps it.
+- Changed: a new look for both demos, in the same colors. The village, moon, path, grass and lanterns give way to a dark archive with one horizon. Each stone is now a monolith of dark glass that keeps its family's shape, with the failure etched in light and a trace of the run inside. The agent is drawn as threads of light, and signing turns the light gold.
+- Changed: HADES and Ag3nt24 show heat held in glass in place of flames. Twenty-four threads wait at a pane until a person signs.
+- Changed: headings use Instrument Sans, and records use JetBrains Mono. Marcellus and Cinzel are gone. The Ag3nt24 wordmark is flat text.
+- Changed: controls are thinner and use fewer boxes. Copy, prices, flows and test hooks are unchanged.
+- Changed: scenes at rest draw on every frame, and drop detail first when frames run slow.
+- Added: `scripts/art.mjs` redraws the still pictures from the live scenes, and `docs/screens` holds screenshots of each screen.
+- Removed: the old scenery scripts and raster art.

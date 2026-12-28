@@ -77,7 +77,7 @@ window.TT = {};
   query.addEventListener?.('change', () => { if (!saved) TT.motion.set(!query.matches); });
 
   /* One loop for every scene. A scene draws only while it is on screen,
-     at full rate while something is happening and at half rate at rest. */
+     whenever it has something to show. */
   const scenes = [];
   let running = false;
   const tick = (now) => {
@@ -87,7 +87,7 @@ window.TT = {};
       const moving = s.busy || TT.motion.on;
       if (!moving && !s.dirty) continue;
       live = live || moving;
-      if (!s.busy && !s.dirty && now - s.last < 30) continue;
+      if (!s.busy && !s.dirty && now - s.last < 12) continue;
       const dt = Math.min(0.05, (now - s.last) / 1000);
       if (s.busy && now - s.last < 120) s.cost = s.cost * 0.92 + (now - s.last) * 0.08;
       s.last = now; s.dirty = false;

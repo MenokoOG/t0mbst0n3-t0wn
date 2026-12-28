@@ -20,7 +20,7 @@
 
   document.querySelectorAll('.copy').forEach((b) => { b.onclick = async () => { const p = b.parentElement.querySelector('p'); try { await navigator.clipboard.writeText(p.textContent); b.textContent = 'Copied'; } catch (e) { const r = document.createRange(); r.selectNodeContents(p); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Selected. Copy it now'; } setTimeout(() => { b.textContent = 'Copy this'; }, 2600); }; });
 
-  const F = window.HadesFire, m = $('#motion'), say = () => { m.textContent = F.motion.on ? 'Motion is on' : 'Motion is off'; m.setAttribute('aria-pressed', F.motion.on); };
+  const F = window.Heat, m = $('#motion'), say = () => { m.textContent = F.motion.on ? 'Motion is on' : 'Motion is off'; m.setAttribute('aria-pressed', F.motion.on); };
   m.onclick = () => F.motion.set(!F.motion.on, true); F.motion.listen(say); say();
 
   const room = $('#hades'), site = [...document.querySelectorAll('.site-only')], title = document.title;

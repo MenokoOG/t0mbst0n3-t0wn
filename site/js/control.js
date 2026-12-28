@@ -38,7 +38,7 @@
         <div class="row"><button class="btn no" type="button" data-u="deny">Deny</button><button class="btn oath" type="button" data-u="sign"${ok ? '' : ' disabled'}>Sign it</button></div><p class="quiet" id="sign-say">${ok ? 'Ready when you are.' : 'Tick all three checks to sign.'}</p></section>` : '';
       const back = S.sign === 'denied' ? `<section class="slab"><h2>It’s back with the crew</h2><p>They’ll read it again${S.note ? ' with your note beside it' : ''}, then bring you a new verdict.</p><button class="btn oath" type="button" data-u="redo">Bring me the new verdict</button></section>` : '';
       const no = U.refused ? '' : `<section class="slab card"><p class="who">From Dan-Gun</p><h2>Read a step from another client’s case</h2><p>The access check refused this. A role can only read its own case.</p><div class="row"><button class="btn no" type="button" data-u="refuse">Deny</button><button class="btn oath" type="button" disabled>Can’t be signed</button></div><p class="quiet">Nobody can approve it, not even you.</p></section>`;
-      const clear = !card && !no && !back ? '<section class="slab clear"><img src="img/hades-mark.png" alt="" width="96" height="96"><h2>Nothing is waiting</h2><p>Every decision has its receipt.</p></section>' : '';
+      const clear = !card && !no && !back ? '<section class="slab clear"><img src="img/hades-mark.svg" alt="" width="64" height="64"><h2>Nothing is waiting</h2><p>Every decision has its receipt.</p></section>' : '';
       return `<p class="note said" role="status"${U.said ? '' : ' hidden'}>${U.said}</p>${signed() ? '<p><a class="btn oath" href="#portal">See what the client sees now</a></p>' : ''}${card}${back}${no}${clear}`;
     },
     ledger() {
@@ -68,7 +68,7 @@
 
   let lit = false;
   D.resetHades = () => Object.assign(U, { in: false, at: 'pipeline', tour: 0, ticks: [false, false, false], open: false, note: '', refused: false, broke: false, checked: false, said: '' });
-  D.openHades = () => { D.jump(); if (!lit) { lit = true; const s = document.createElement('script'); s.src = 'js/hades-fire.js'; document.body.append(s); } if (waiting() && !D.S.redo) { U.ticks = [false, false, false]; U.open = false; U.note = ''; } if (!U.in) U.refused = false; draw(true); };
+  D.openHades = () => { D.jump(); if (!lit) { lit = true; const s = document.createElement('script'); s.src = 'js/heat.js'; document.body.append(s); } if (waiting() && !D.S.redo) { U.ticks = [false, false, false]; U.open = false; U.note = ''; } if (!U.in) U.refused = false; draw(true); };
 
   const DO = {
     enter() { U.in = true; U.tour = 0; go('pipeline'); }, look() { U.in = true; U.tour = -1; go('queue'); },
