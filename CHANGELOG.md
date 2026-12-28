@@ -16,3 +16,7 @@
 - Added: the client can pick Sell in the portal. The system gets repaired and tested first, then listed. A system nobody needs is never listed.
 - Added: the gate shows each file going into a sealed sandbox of its own before anyone reads it.
 - Added: the page says what the town's own agents do, and that they stop where a person has to sign.
+- Added: the HADES sign-in shows an email, a passphrase and a 6-digit code. They're filled in and locked, so nobody types a real one.
+- Added: in the HADES pipeline, a stopped stage says why and an unused stage says "Not in this case".
+- Changed: the receipt ledger shows one chain for each case, and the button on a verdict reads "Sign and approve".
+- Changed: the number of roles in service is counted from the role list on both pages.

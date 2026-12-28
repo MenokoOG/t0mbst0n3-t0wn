@@ -79,3 +79,43 @@ test('a file is sealed in a sandbox before anyone reads it', async ({ page }) =>
   await expect(page.locator('.sealed')).toContainText('Sealed in its own sandbox');
   await expect(page.locator('.sealed')).toContainText('Nothing in the file gets run');
 });
+
+test('the sign-in shows three fields and takes nothing real', async ({ page }) => {
+  await page.goto('#hades');
+  for (const label of ['Email', 'Passphrase', '6-digit code']) {
+    await expect(page.locator('#hades').getByLabel(label)).not.toBeEditable();
+  }
+});
+
+test('a stopped stage says why, and an unused one says so', async ({ page }) => {
+  await bring(page, 'digest');
+  await page.click('.duo a');
+  await page.click('[data-u=look]');
+  await page.fill('#deny-note', 'Check the orders first');
+  await page.click('[data-u=deny]');
+  await page.click('[data-at=pipeline]');
+  await expect(page.locator('#hades .stages .halted')).toContainText('Check the orders first');
+  await expect(page.locator('#hades .stages .unused')).toContainText('Not in this case');
+});
+
+test('a refused request can never be signed, and each case has its own chain', async ({ page }) => {
+  await page.goto('#hades');
+  await page.click('[data-u=look]');
+  await expect(page.getByRole('button', { name: 'Can’t be signed' })).toBeDisabled();
+  await page.click('[data-at=ledger]');
+  await expect(page.locator('#hades .case-no')).toHaveText(['Case 0006', 'Case 0005', 'Case 0004']);
+});
+
+test('a person can deny and sign with the keyboard alone', async ({ page }) => {
+  await page.goto('#hades');
+  await page.locator('[data-u=look]').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('[data-u=deny]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-u=redo]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  for (const box of ['#ck0', '#ck1', '#ck2']) { await page.locator(box).focus(); await page.keyboard.press('Space'); }
+  await page.locator('[data-u=sign]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#hades')).toContainText('Signed. Receipt');
+});

@@ -33,3 +33,8 @@ test('the HADES tour signs a verdict and starts over', async ({ page }) => {
   await page.click('[data-reset]');
   await expect(page.locator('.gate h1')).toBeVisible();
 });
+
+test('the count of working roles comes from the role list', async ({ page }) => {
+  await page.goto('ag3nt24/');
+  await expect(page.locator('#in-service')).toHaveText('None of the 24 roles is working on real systems yet.');
+});
