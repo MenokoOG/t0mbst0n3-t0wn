@@ -1,32 +1,26 @@
 /* The first screen: the hall, the arrival and the instrument that plays it. */
 {
-  const TT = window.TT, $ = (s) => document.querySelector(s);
-  const { lerp, clamp } = TT, T = TT.T;
-  const stage = $('#hero-scene'), back = $('#hero-back'), fx = $('#hero-fx'), ctx = fx.getContext('2d');
-  const slider = $('#scrub'), play = $('#play'), chapters = [...document.querySelectorAll('#chapters button')], picks = [...document.querySelectorAll('#faults button')], told = $('#hero-told');
-  let act = null, t = TT.motion.on ? 0 : T.end, playing = false, fault = 'runaway', L = null, dpr = 1, started = false;
+  const TT = window.TT, $ = (s) => document.querySelector(s), { lerp, clamp } = TT;
+  const stage = $('#hero-scene'), slider = $('#scrub'), play = $('#play'), told = $('#hero-told');
+  const chapters = [...document.querySelectorAll('#chapters button')], picks = [...document.querySelectorAll('#faults button')];
+  const KIND = { runaway: 'loop', stuck: 'stuck', phantom: 'halluc' };
+  let run = null, t = 0, playing = false, fault = 'runaway';
 
   /* The slider gives each of the four parts a quarter of its length. */
-  const MARKS = [0, T.apart, T.stone, T.crumble, T.end];
+  const MARKS = [0, 2.6, 7.85, 11.5, 14.1], END = MARKS[4], RESTS = [2.2, 5, 11, END];
   const toTime = (v) => { const k = clamp(v / 250, 0, 3.9999), i = k | 0; return lerp(MARKS[i], MARKS[i + 1], v >= 1000 ? 1 : k - i); };
   const toValue = (s) => { for (let i = 0; i < 4; i++) if (s <= MARKS[i + 1]) return 250 * (i + (s - MARKS[i]) / (MARKS[i + 1] - MARKS[i])); return 1000; };
 
-  /* Phone and desktop are composed apart: beside the words on a wide screen, under them on a narrow one. */
-  const layout = () => {
-    const box = stage.getBoundingClientRect(), W = stage.clientWidth, H = stage.clientHeight, wide = W >= 860; dpr = TT.dpr(W);
-    const copy = $('#hero-copy').getBoundingClientRect(), bar = $('#player').getBoundingClientRect();
-    const top = wide ? 100 : copy.bottom - box.top + 16, low = bar.top - box.top - (wide ? 54 : 26), room = low - top;
-    const sh = Math.max(150, wide ? Math.min(room * 0.6, W * 0.26, 380) : Math.min(room * 0.98, 320));
-    L = TT.view(W, H, { wide, sh, x: wide ? W * 0.775 : W * 0.7, y: low, vx: wide ? W * 0.6 : W * 0.3, lane: wide ? undefined : 1.3, under: wide ? 46 : 20 });
-    for (const c of [back, fx]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-    const g = back.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    TT.hall(g, L);
-    let f; /* quiet where the words and the instrument sit */
-    if (wide) { f = g.createLinearGradient(0, 0, W * 0.56, 0); f.addColorStop(0, 'rgba(11,13,16,.74)'); f.addColorStop(0.7, 'rgba(11,13,16,.3)'); f.addColorStop(1, 'rgba(11,13,16,0)'); g.fillStyle = f; g.fillRect(0, 0, W * 0.56, H); }
-    else { const end = L.y - sh * 1.02; f = g.createLinearGradient(0, 0, 0, end + 40); f.addColorStop(0, 'rgba(11,13,16,.9)'); f.addColorStop(0.82, 'rgba(11,13,16,.78)'); f.addColorStop(1, 'rgba(11,13,16,0)'); g.fillStyle = f; g.fillRect(0, 0, W, end + 40); }
-    f = g.createLinearGradient(0, L.y + 6, 0, H); f.addColorStop(0, 'rgba(11,13,16,0)'); f.addColorStop(0.5, 'rgba(11,13,16,.8)'); f.addColorStop(1, 'rgba(11,13,16,.94)'); g.fillStyle = f; g.fillRect(0, L.y + 6, W, H - L.y);
-    act = new TT.Arrival(L, TT.failure(fault), dpr);
-    scene.touch();
+  /* Beside the words on a wide screen, under them on a narrow one. */
+  const room = (h) => {
+    const box = stage.getBoundingClientRect(), copy = $('#hero-copy').getBoundingClientRect(), bar = $('#player').getBoundingClientRect(), wide = h.w >= 860;
+    return { top: wide ? 104 : copy.bottom - box.top + 12, low: bar.top - box.top - (wide ? 40 : 24) };
+  };
+  const veil = (g, h) => { /* quiet where the words and the instrument sit */
+    const { top, low } = room(h); let f;
+    if (h.w >= 860) { f = g.createLinearGradient(0, 0, h.w * 0.56, 0); f.addColorStop(0, 'rgba(11,13,16,.9)'); f.addColorStop(0.7, 'rgba(11,13,16,.66)'); f.addColorStop(1, 'rgba(11,13,16,0)'); g.fillStyle = f; g.fillRect(0, 0, h.w * 0.56, h.h); }
+    else { f = g.createLinearGradient(0, 0, 0, top + 60); f.addColorStop(0, 'rgba(11,13,16,.94)'); f.addColorStop(0.8, 'rgba(11,13,16,.86)'); f.addColorStop(1, 'rgba(11,13,16,0)'); g.fillStyle = f; g.fillRect(0, 0, h.w, top + 60); }
+    f = g.createLinearGradient(0, low + 6, 0, h.h); f.addColorStop(0, 'rgba(11,13,16,0)'); f.addColorStop(0.6, 'rgba(11,13,16,.9)'); f.addColorStop(1, 'rgba(11,13,16,1)'); g.fillStyle = f; g.fillRect(0, low + 6, h.w, h.h - low);
   };
 
   const sync = () => {
@@ -34,33 +28,20 @@
     const i = MARKS.findIndex((m, k) => t < MARKS[k + 1]), now = i < 0 ? 3 : i;
     chapters.forEach((c, k) => c.setAttribute('aria-current', k === now ? 'step' : 'false'));
     slider.setAttribute('aria-valuetext', chapters[now].textContent);
-    const word = playing ? 'Pause' : t >= T.end ? 'Replay' : 'Play';
+    const word = playing ? 'Pause' : t >= END ? 'Replay' : 'Play';
     if (play.dataset.word !== word) { play.dataset.word = word; play.querySelector('span').textContent = word; play.querySelector('path').setAttribute('d', playing ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 3l12 7-12 7z'); }
   };
-
-  const draw = (now, dt) => {
-    if (!act) return;
-    if (playing) { t += dt; if (t >= T.end) { t = T.end; playing = scene.busy = false; told.textContent = `The verdict is signed. The stone now says ${TT.failure(fault).name}.`; } sync(); }
-    if (scene.busy && scene.cost > 27 && act.keep < 3) { act.keep++; scene.cost = 18; } /* slow frames: fewer threads first */
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, L.W, L.H);
-    act.draw(ctx, t, TT.motion.on ? now : 2);
+  const onTime = (at, busy) => {
+    if (playing && !busy && at >= END - 0.01) told.textContent = `The verdict is signed. The stone now says ${TT.failure(fault).name}.`;
+    t = at >= END - 0.01 ? END : at; playing = busy; sync();
   };
-  const scene = TT.scene(stage, draw);
-  TT.heroScene = scene;
-
-  const start = (from) => { t = from; playing = scene.busy = true; told.textContent = ''; sync(); scene.touch(); };
-  const hold = (at) => { t = at; playing = scene.busy = false; sync(); scene.touch(); };
-  play.onclick = () => { if (playing) hold(t); else start(t >= T.end ? 0 : t); };
+  const start = (from) => { told.textContent = ''; run.seek(from, true); }, hold = (at) => run.seek(at);
+  play.onclick = () => { if (playing) hold(t); else if (TT.motion.on) start(t >= END ? 0 : t); else hold(END); };
   slider.oninput = () => hold(toTime(+slider.value));
-  chapters.forEach((c, i) => { c.onclick = () => { if (TT.motion.on) start(MARKS[i]); else hold([2.2, 8.1, T.rest, T.end][i]); }; });
+  chapters.forEach((c, i) => { c.onclick = () => { if (TT.motion.on) start(MARKS[i]); else hold(RESTS[i]); }; });
   picks.forEach((b) => { b.onclick = () => {
     fault = b.dataset.fault; picks.forEach((k) => k.setAttribute('aria-pressed', k === b));
-    act = new TT.Arrival(L, TT.failure(fault), dpr);
-    if (TT.motion.on) start(0); else hold(T.end);
+    run.choose(KIND[fault]); if (TT.motion.on) start(0); else hold(END);
   }; });
-  TT.motion.listen((on) => { if (!on && playing) hold(T.end); });
-
-  TT.fontsReady.then(() => {
-    TT.resized(stage, () => { layout(); if (!started) { started = true; if (TT.motion.on) start(0); else t = T.end; } sync(); });
-  });
+  TT.fontsReady.then(() => { run = TT.client.arrival($('#hero-fx'), { sign: true, room, veil, onTime }); });
 }

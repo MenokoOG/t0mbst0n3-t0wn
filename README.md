@@ -9,7 +9,7 @@ Every system, verdict and payment in the demo is made up. It takes no files and 
 
 ## The look
 
-A dark archive with one clean horizon. Each failed system rests as a monolith of dark glass, with its failure etched in light and a trace of its run inside. An agent is drawn as threads of light, and a signature turns the light gold. HADES keeps the same idea in heat: thin molten lines held in glass.
+A dark archive with one clean horizon. Each failed system rests as a monolith of dark glass, with its failure cut into the glass and a trace of its run inside. An agent is drawn as threads of light, and a signature turns the light gold. HADES keeps the same idea in heat: thin molten lines held in glass.
 
 | T0mbSt0n3 T0wn | Ag3nt24 and HADES |
 | --- | --- |
@@ -22,7 +22,7 @@ More screens, phone widths included, are in `docs/screens`.
 
 The demo has four rooms: the town (`#town`), the client portal (`#portal`), new homes (`#homes`) and HADES (`#hades`).
 
-Every scene is drawn in the browser on a canvas, with no image library. `site/js/kit.js` holds the shared drawing for the town, `site/js/stone.js` holds the client's stone in the portal, and `site/js/heat.js` holds HADES and Ag3nt24. The still pictures in `site/img` are taken from those scenes. To redraw them after a change, start the server and run `node scripts/art.mjs`.
+Every scene is drawn in the browser on a canvas, with no image library. `site/js/stone.js` draws the hall, the arrival and every stone, and `site/js/heat.js` holds HADES and Ag3nt24. The still pictures in `site/img` are taken from those scenes. To redraw them after a change, start the server and run `node scripts/art.mjs`.
 
 ## Run it
 

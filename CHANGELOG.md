@@ -14,6 +14,9 @@
 - Removed: the old scenery scripts and raster art.
 - Added: a new homes page at `#homes`, where repaired systems look for a new owner. A buyer checks the fit, the owner agrees, and a person signs before anything moves.
 - Added: the client can pick Sell in the portal. The system gets repaired and tested first, then listed. A system nobody needs is never listed.
+- Changed: the town page, the sample case and the new homes page use the same stones, type and spacing as the client portal. Each failure looks cut into the glass.
+- Changed: the arrival on the first screen starts closer and has time to land before the verdict is signed.
+- Removed: the older drawing code for the stones, and two still pictures no page used.
 - Changed: the client portal uses the new client app look. One stone stands through the whole trip. It reads "Not known yet" until a person signs, then shows how the system failed.
 - Added: a short ending on the client's stone for each way out: revived, sold or retired. It plays once, and the client can watch it again. With motion off, it opens on the finished picture.
 - Added: the portal has its own button to pause the motion.
