@@ -1,7 +1,8 @@
 /* The menu: opens on small screens, and marks the section you are in. */
 {
   const bar = document.querySelector('.bar'), menu = document.querySelector('#menu'), nav = document.querySelector('#nav');
-  const links = [...nav.querySelectorAll('a')], parts = links.map((a) => document.querySelector(a.hash));
+  /* A link to another room isn't a section of this page, so it never gets the mark. */
+  const links = [...nav.querySelectorAll('a')].filter((a) => document.querySelector(a.hash).closest('main')), parts = links.map((a) => document.querySelector(a.hash));
   const open = (yes) => { bar.classList.toggle('open', yes); menu.setAttribute('aria-expanded', yes); };
   menu.onclick = () => open(!bar.classList.contains('open'));
   nav.onclick = (e) => { if (e.target.closest('a')) open(false); };

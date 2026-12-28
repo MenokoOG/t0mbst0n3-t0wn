@@ -72,3 +72,10 @@ for (const hash of ['constructor', 'toString', '__proto__']) {
     await expect(page.locator('#hades')).toBeHidden();
   });
 }
+
+test('a file is sealed in a sandbox before anyone reads it', async ({ page }) => {
+  await page.goto('#portal');
+  await page.click('[data-file=invoice]');
+  await expect(page.locator('.sealed')).toContainText('Sealed in its own sandbox');
+  await expect(page.locator('.sealed')).toContainText('Nothing in the file gets run');
+});

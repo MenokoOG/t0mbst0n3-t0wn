@@ -31,7 +31,7 @@
 
   TT.endings = {
     revive: { name: 'Revive', what: 'We repair it and test it again.', next: 'It comes back to you with the missing limit in place.', cost: '$750 for a repair this size, less the $199 checkup. You would say yes before any work starts.', honest: 'Some systems cost more to fix than they are worth. The verdict would say so.' },
-    sell: { name: 'Sell', what: 'We look for a new owner.', next: 'We write up what it does and what is wrong with it, and show both to buyers.', cost: 'Not open yet, so there’s no price.', honest: 'We can’t promise that anyone will buy it.' },
+    sell: { name: 'Sell', what: 'We look for a new owner.', next: 'We repair it and test it first. Then it goes on the new homes page, with what broke and what we fixed.', cost: 'Not open yet, so there’s no price.', honest: 'We can’t promise that anyone will buy it.' },
     retire: { name: 'Retire', what: 'We shut it down safely.', next: 'We save the parts worth keeping, then switch it off in the right order.', cost: '$450, less the $199 checkup.', honest: 'The work it was doing will need another home.' }
   };
 }

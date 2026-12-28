@@ -1,0 +1,22 @@
+/* The homes page. It borrows the client portal's room, trail and bill. */
+.homes-head{max-width:1240px;margin-inline:auto;padding:44px var(--gut) 8px;display:grid;gap:16px}
+.homes-head h1{font-size:clamp(36px,4.6vw,60px)}.homes-head .note{max-width:62ch}
+.homes-grid{max-width:1240px;margin-inline:auto;padding:28px var(--gut) 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:36px 56px;align-items:start}
+.homes-list{display:grid;gap:16px}
+.jobs{display:flex;flex-wrap:wrap;gap:0 24px}.jobs button{position:relative;min-height:44px;padding:0;border:0;background:none;font:400 16px var(--head);color:var(--quiet)}.jobs button:hover{color:#fff}
+.jobs [aria-pressed=true]{color:var(--ink);font-weight:600}.jobs [aria-pressed=true]::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--gold)}
+.lots button{width:100%;display:grid;gap:3px;text-align:left;padding:15px 0 15px 16px;border:0;border-top:1px solid var(--line);border-left:2px solid transparent;background:none;color:var(--soft)}
+.lots b{font:500 18px/1.3 var(--head);color:var(--ink)}.lots small{font:400 14px/1.4 var(--mono);color:var(--cyan)}.lots button:hover b{color:#fff}
+.lots [aria-pressed=true]{border-left-color:var(--gold)}.lots [aria-pressed=true] b{color:var(--gold)}
+.lot{display:grid;gap:26px;border-top:1px solid var(--gold);padding-top:26px}
+.lot-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:end}.lot-top>div:last-child{display:grid;gap:10px}#lot-stone{min-width:120px;min-height:170px;display:grid;place-items:end center}
+.now-at{font:500 13px/1.4 var(--mono);color:var(--gold)}.portal .lot h2{font-size:clamp(28px,3vw,38px)}.lot h2:focus{outline:none}
+.lot-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px}.lot-cols section{display:grid;gap:8px;align-content:start;color:var(--soft)}.lot-cols h3{color:var(--quiet);font-size:16px}
+.stays{display:grid;gap:8px}.stays li{padding-left:28px;position:relative;color:var(--soft)}.stays li::before{content:'';position:absolute;left:4px;top:12px;width:12px;height:1px;background:var(--quiet)}
+.story{grid-template-columns:repeat(3,minmax(0,1fr))}
+.homes-foot{max-width:1240px;margin-inline:auto;padding:8px var(--gut) 72px}
+/* the sealed room a file enters at the gate */
+.sealed{display:grid;gap:12px;border:1px solid var(--cyan);border-radius:2px;padding:18px}.sealed h2{display:flex;align-items:center;gap:12px}.sealed svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--cyan);stroke-width:1.5}
+.doors.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.homes-grid{grid-template-columns:minmax(0,1fr)}.doors.three{grid-template-columns:minmax(0,1fr)}.lot h2{scroll-margin-top:90px}}
+@media(max-width:600px){.lot-top,.lot-cols{grid-template-columns:minmax(0,1fr)}#lot-stone{place-items:end start}.story{grid-template-columns:minmax(0,1fr)}.homes-head{padding-top:28px}}
