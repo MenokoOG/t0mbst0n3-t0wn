@@ -12,3 +12,7 @@
 - Changed: scenes at rest draw on every frame, and drop detail first when frames run slow.
 - Added: `scripts/art.mjs` redraws the still pictures from the live scenes, and `docs/screens` holds screenshots of each screen.
 - Removed: the old scenery scripts and raster art.
+- Added: a new homes page at `#homes`, where repaired systems look for a new owner. A buyer checks the fit, the owner agrees, and a person signs before anything moves.
+- Added: the client can pick Sell in the portal. The system gets repaired and tested first, then listed. A system nobody needs is never listed.
+- Added: the gate shows each file going into a sealed sandbox of its own before anyone reads it.
+- Added: the page says what the town's own agents do, and that they stop where a person has to sign.
