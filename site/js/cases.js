@@ -4,7 +4,7 @@
   D.FEE = 199;
   D.cases = {
     invoice: {
-      no: '0007', title: 'Invoice reminders', file: 'invoice-reminders.json', hook: 'It keeps rewriting the same email.',
+      no: '0007', job: 'money', month: 10, ask: 1100, title: 'Invoice reminders', file: 'invoice-reminders.json', hook: 'It keeps rewriting the same email.',
       purpose: 'Remind clients about unpaid invoices', shape: 'It keeps rewriting the same reminder',
       steps: ['New overdue invoice', 'Write the reminder', 'Check the tone', 'Good enough?', 'Send the email'], fault: 3,
       secrets: [['A key in “Write the reminder”', 'sk-demo-4f9a-not-real', '[key masked]'], ['An address in the saved test data', 'dana@example.com', '[email masked]']],
@@ -17,7 +17,7 @@
       worst: 'The client pays for a repair that doesn’t hold.', parts: [14, 4, 2, 1, 2], tries: 'has no try limit'
     },
     crm: {
-      no: '0009', title: 'CRM updates', file: 'crm-updates.json', hook: 'It says “done” and nothing was saved.',
+      no: '0009', job: 'customers', month: 8, ask: 700, title: 'CRM updates', file: 'crm-updates.json', hook: 'It says “done” and nothing was saved.',
       purpose: 'Save new enquiries to our customer list', shape: 'It says done, but half the contacts are missing',
       steps: ['New form reply', 'Read the reply', 'Find the contact', 'Save to the CRM', 'Tell the team'], fault: 3,
       secrets: [['A login in “Save to the CRM”', 'token-demo-77c1-not-real', '[login masked]'], ['A phone number in the saved test data', '555-0142', '[phone masked]']],
@@ -30,7 +30,7 @@
       worst: 'A new customer writes in and nobody calls back.', parts: [17, 2, 1, 1, 1], tries: 'hides a failed save'
     },
     booking: {
-      no: '0011', title: 'Booking app', kind: 'app', file: 'booking-app.zip', hook: 'It works, but the AI bill tripled.',
+      no: '0011', job: 'customers', month: 18, ask: 1600, title: 'Booking app', kind: 'app', file: 'booking-app.zip', hook: 'It works, but the AI bill tripled.',
       purpose: 'Let customers book a haircut and ask questions', shape: 'It works, but the AI bill tripled and nobody knows why',
       steps: ['Customer opens the page', 'AI helper answers questions', 'Customer picks a time', 'Save the booking', 'Send the reminder'], fault: 1,
       secrets: [['An AI key in the page every visitor downloads', 'sk-demo-91ce-not-real', '[key masked]'], ['A customer’s number in the test data', '555-0188', '[phone masked]']],
