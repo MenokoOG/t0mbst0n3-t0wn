@@ -1,101 +1,66 @@
 /* The arrival. Every frame is worked out from the time alone, so the slider
    can stop it anywhere and run it backwards. */
 {
-  const TT = window.TT;
-  const { lerp, clamp, smooth, soft } = TT;
+  const TT = window.TT, { lerp, clamp, smooth } = TT, C = TT.C, TAU = Math.PI * 2;
   const T = (TT.T = { drift: 0, apart: 6.9, stone: 8.7, carve: 10.0, rest: 11.0, crumble: 11.8, green: 12.35, end: 13.9 });
-
-  const WHITE = '#fff0cf';
+  const { Z0, ZFAR, TALL } = TT.HALL, R = 1.25;
 
   class Arrival {
+    /* L is a view from TT.view, with the plot at L.x, L.y and a monolith L.sh tall. */
     constructor(L, failure, dpr) {
-      this.L = L; this.f = failure; this.dpr = dpr; this.keep = 1;
-      this.stone = new TT.Stone(failure.family, L.sh, dpr, 6);
-      this.unknown = this.stone.words(['Not known', 'yet']);
-      this.known = this.stone.words(failure.lines, '#fff6e2');
-      this.plan();
+      this.L = L; this.f = failure; this.dpr = dpr; this.keep = 1; this.glow = 1; this.bright = 0;
+      const kind = failure.family, sh = TT.SHAPES[kind], s = L.sh, pad = Math.ceil(s * 0.1), w = Math.ceil(sh.w * s + pad * 2), h = Math.ceil(sh.h * s + pad * 2);
+      const one = (edge) => { const c = TT.canvas(w * dpr, h * dpr), g = c.getContext('2d'); g.scale(dpr, dpr); TT.mono(g, kind, w / 2, h - pad, s, { side: -1, edge, hy: h - pad - TT.HALL.EYE * L.unit }); return c; };
+      const below = (src) => { const c = TT.canvas(src.width, L.under * dpr), g = c.getContext('2d'); g.translate(0, (h - pad) * dpr); g.scale(1, -1); g.drawImage(src, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; const q = g.createLinearGradient(0, 0, 0, c.height); q.addColorStop(0, 'rgba(0,0,0,.34)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, c.width, c.height); return c; };
+      const silver = one(C.blue), gold = one(C.gold);
+      this.face = { silver, gold, under: below(silver), underGold: below(gold), w, h, pad, sh };
+      this.S = { x: L.x, y: L.y, s, kind, fault: failure.id, threads: TT.threads(kind, L.W < 600 ? 42 : 58) };
+      this.lines = TT.linesFor(failure);
     }
 
-    pose(t) { return TT.pose(this.f.id, this.L.agent, t); }
-
-    /* Give each point of the figure a grain of the stone. The lowest grains land first,
-       and the smoke lifts off the head and shoulders last. */
-    plan() {
-      const { stone, L } = this, r = TT.rng(23), n = TT.smoke.total(), G = new Float32Array(n * 4), [cx, cy] = stone.corner(L.x, L.y), D = TT.figure().data;
-      for (let i = 0; i < n; i++) {
-        let x, y; do { x = stone.pad + r() * stone.w; y = stone.pad + r() * stone.h; } while (stone.mask[Math.round(y * stone.dpr) * stone.cw + Math.round(x * stone.dpr)] < 0.5);
-        const th = stone.threshold(x, y), go = T.apart + 0.1 + 1.0 * D[i * 14 + 1] + r() * 0.6;
-        G.set([cx + x, cy + y, go, Math.max(T.stone - 0.62 + th * 1.86, go + 1.1)], i * 4);
-      }
-      this.goals = TT.smoke.goals(G);
+    /* Where it is, from the time alone. The fault lives in this path. */
+    pose(time, turn) {
+      const L = this.L, k = clamp(time / T.apart), id = this.f.id; let e, dX = 0, dZ = 0, lap = 0;
+      if (turn != null) { e = 0.705; lap = 1; dX = R * Math.sin(turn); dZ = R * (1 - Math.cos(turn)); } /* waiting at the gate, going round */
+      else if (id === 'runaway') { /* it circles and comes back to where it was */
+        e = lerp(0, 0.7, smooth(0, 0.36, k)) + 0.06 * smooth(0.34, 0.84, k) + 0.24 * smooth(0.82, 1, k);
+        const a = smooth(0.34, 0.88, k) * TAU * 2; lap = smooth(0.34, 0.42, k) * (1 - smooth(0.8, 0.88, k));
+        dX = R * lap * Math.sin(a); dZ = R * lap * (1 - Math.cos(a));
+      } else if (id === 'stuck') { /* one step forward, and the same step again */
+        e = lerp(0, 0.5, smooth(0, 0.32, k)) + 0.06 * smooth(0.3, 0.84, k) + 0.44 * smooth(0.82, 1, k);
+        if (k > 0.3 && k < 0.84) { lap = (0.5 - 0.5 * Math.cos((k - 0.3) / 0.54 * 4 * TAU)) * smooth(0.3, 0.36, k) * (1 - smooth(0.8, 0.84, k)); e += 0.15 * lap; }
+      } else e = lerp(smooth(0, 1, k), 1 - Math.pow(1 - k, 2.3), 0.5);
+      const Z = 1 / lerp(1 / ZFAR, 1 / Z0, e) + dZ, X = lerp(L.lane, L.Xh, smooth(0.5, 1, e)) + dX, [x, y, sc] = TT.project(L, X, Z);
+      return { x, y, h: TALL * sc, lap };
     }
+    /* The moment in the arrival that matches a given place on the circle. */
+    match(angle) { const want = ((angle % TAU) + TAU) % TAU; let best = 3, gap = 9; for (let k = 0.44; k < 0.74; k += 0.002) { const a = (smooth(0.34, 0.88, k) * TAU * 2) % TAU, d = Math.min(Math.abs(a - want), TAU - Math.abs(a - want)); if (d < gap) { gap = d; best = k * T.apart; } } return best; }
 
     /* Before it is let in, it circles on the spot. angle runs on and on. */
     wait(ctx, angle, time) {
-      const L = this.L.agent, w = (a) => { const q = TT.pose('runaway', L, TT.DRIFT * 0.6), c = TT.pose('runaway', L, TT.DRIFT * 0.36), h = L.h, z = 0.4; c.k = 0.8; return { ...q, h, x: this.rest + Math.sin(a) * z * h, y: L.y - (1 - Math.cos(a)) * z * 0.2 * h, yaw: (L.yaw ?? Math.PI / 2 - 0.55) + a, walk: a * z / 0.72, bow: 0, gait: 1, lean: 0.08 }; };
-      this.points(ctx, 3, time, w(angle), (ago) => w(angle - ago * 1.9));
+      const at = (a) => this.pose(0, a);
+      TT.figure(ctx, this.S, at(angle), { time, k: 0, kk: 0, fade: 1, whole: 1, hint: true, keep: this.keep, trail: (ago) => at(angle - ago * 1.9) });
     }
-    get rest() { return lerp(this.L.agent.x0, this.L.agent.x1, 0.8); }
-    /* The moment in the arrival that matches a given place on the circle. */
-    match(angle) { const want = angle % (Math.PI * 2); let best = 3, gap = 9; for (let t = TT.DRIFT * 0.4; t < TT.DRIFT * 0.86; t += 0.01) { const d = Math.abs(this.pose(t).turn - want); if (d < gap) { gap = d; best = t; } } return best; }
-
-    lantern(t) { return smooth(T.carve + 0.35, T.rest + 0.1, t) * (this.glow ?? 1); }
 
     draw(ctx, t, time) {
-      const { L, stone } = this, s = L.x;
-      const land = clamp((t - (T.stone - 0.62)) / 1.86);
-      /* shadow and the soft light the agent throws on the ground */
-      if (land > 0) { ctx.save(); ctx.translate(s, L.y + 1); ctx.scale(1, 0.13); const f = ctx.createRadialGradient(0, 0, 0, 0, 0, stone.w * 0.95); f.addColorStop(0, `rgba(3,3,12,${0.75 * smooth(0, 0.3, land)})`); f.addColorStop(1, 'rgba(3,3,12,0)'); ctx.fillStyle = f; ctx.beginPath(); ctx.arc(0, 0, stone.w * 0.95, 0, 7); ctx.fill(); ctx.restore(); }
-      const lit = this.lantern(t);
+      const { L, face, S } = this, s = L.sh, { w, h, pad } = face, g = ctx;
+      const land = clamp((t - (T.stone - 0.62)) / 1.86), gilt = smooth(T.green, T.green + 1.1, t);
       if (land > 0) {
-        stone.put(ctx, land >= 1 ? stone.purple : stone.reveal('up', land * 0.99), s, L.y);
-        const turn = clamp((t - T.green) / 1.2);
-        if (turn > 0) stone.put(ctx, turn >= 1 ? stone.green : stone.reveal('out', turn), s, L.y);
-        if (lit > 0) { ctx.globalCompositeOperation = 'lighter'; stone.put(ctx, stone.warm, s, L.y, lit * (1 - 0.45 * turn) * (0.86 + 0.06 * Math.sin(time * 7.3) * Math.sin(time * 3.1))); ctx.globalCompositeOperation = 'source-over'; }
-        this.words(ctx, t);
-        const vein = 0.35 * smooth(0.5, 1, land) * (1 - smooth(T.rest, T.rest + 1, t)) + 0.12 + 0.08 * Math.sin(time * 1.3);
-        if (land >= 1) { ctx.globalCompositeOperation = 'lighter'; stone.put(ctx, stone.vein, s, L.y, clamp(vein + (this.bright || 0))); ctx.globalCompositeOperation = 'source-over'; }
+        const x0 = L.x - w / 2, y0 = L.y - h + pad, rise = (h - pad) * land + (land >= 1 ? pad : 0);
+        g.globalAlpha = land; g.drawImage(face.under, x0, L.y + 3, w, L.under); if (gilt > 0) { g.globalAlpha = gilt; g.drawImage(face.underGold, x0, L.y + 3, w, L.under); } g.globalAlpha = 1;
+        g.save(); g.beginPath(); g.rect(x0, L.y + pad - rise, w, rise); g.clip(); /* the glass sets from the floor up */
+        g.drawImage(face.silver, x0, y0, w, h); if (gilt > 0) { g.globalAlpha = gilt; g.drawImage(face.gold, x0, y0, w, h); }
+        g.restore();
+        if (land < 1) { g.globalCompositeOperation = 'lighter'; TT.light(g, C.blue, L.x, L.y - (h - pad) * land, face.sh.w * s * 0.8, 5, 0.9); g.globalCompositeOperation = 'source-over'; }
       }
-      if (t < T.rest + 0.2) this.points(ctx, t, time);
-      return lit;
-    }
-
-    words(ctx, t) {
-      const { stone, L, unknown: U, known: K } = this, [cx, cy] = stone.corner(L.x, L.y), W = stone.cw / stone.dpr, H = stone.ch / stone.dpr;
-      const show = (w, from, to) => { if (to <= from) return; ctx.save(); ctx.beginPath(); ctx.rect(cx + from, cy, to - from, H); ctx.clip(); ctx.drawImage(w.canvas, cx, cy, W, H); ctx.restore(); };
-      const span = (w, k) => lerp(w.x0 - 2, w.x1 + 2, k);
-      const sparks = (w, k, seed) => { /* light at the cutting edge */
-        if (k <= 0 || k >= 1) return; const x = span(w, k), r = TT.rng(seed + (k * 40 | 0)); ctx.globalCompositeOperation = 'lighter';
-        const top = w.pts[0][1], low = w.pts[w.pts.length - 1][1];
-        TT.stamp(ctx, '#e2b45c', cx + x, cy + (top + low) / 2, w.size * 2.1, 0.55);
-        ctx.fillStyle = WHITE; for (let i = 0; i < 16; i++) { const a = r(); ctx.globalAlpha = 1 - a * 0.7; ctx.fillRect(cx + x - a * a * 26 + r() * 5, cy + lerp(top, low, r()) + a * a * 22, 1.7, 1.7); }
-        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-      };
-      const cut = clamp((t - T.carve) / 0.78), gone = clamp((t - T.crumble) / 0.55);
-      if (cut > 0 && gone < 1) { show(U, span(U, gone) * (gone > 0 ? 1 : 0), span(U, cut)); sparks(U, cut, 3); }
-      if (gone > 0 && t < T.crumble + 1.7) { /* the old words fall as grit */
-        ctx.fillStyle = '#cfd5dc';
-        const n = U.pts.length, by = Math.max(1, Math.round(n / 420));
-        for (let i = 0; i < n; i += by) {
-          const [x, y] = U.pts[i], a = t - T.crumble - (x - U.x0) / (U.x1 - U.x0) * 0.55 - (i * 0.618 % 1) * 0.12; if (a < 0) continue;
-          const j = (i * 0.382) % 1 - 0.5, Y = cy + y + a * 12 + 330 * a * a * (0.7 + (i * 0.27 % 1) * 0.6); if (a > 0.95 || Y > L.y + 4) continue;
-          ctx.globalAlpha = 1 - a; ctx.fillRect(cx + x + j * 46 * a, Y, 1.9, 1.9);
-        }
-        ctx.globalAlpha = 1;
+      TT.figure(g, S, this.pose(t), { time, k: (th) => smooth(T.apart + th.late, T.apart + th.late + 1.25, t), kk: smooth(T.apart + 0.2, T.apart + 1.4, t), fade: smooth(0, 1.3, t), whole: 1 - smooth(T.apart, T.apart + 1.7, t), land, gilt, known: t >= T.green, hint: t > 1.6, glow: lerp(1, this.glow, land), keep: this.keep, trail: (ago) => this.pose(Math.max(0, t - ago)) });
+      if (t > T.carve) {
+        const all = ['Not known', 'yet', ...this.lines];
+        TT.etch(g, S, ['Not known', 'yet'], all, clamp((t - T.carve) / 0.78), 1 - clamp((t - T.crumble) / 0.5), C.blue);
+        TT.etch(g, S, this.lines, all, clamp((t - T.green - 0.15) / 0.95), 1, C.gold);
       }
-      const cut2 = clamp((t - T.green - 0.15) / 0.95);
-      if (cut2 > 0) { show(K, 0, cut2 >= 1 ? W : span(K, cut2)); sparks(K, cut2, 9); }
-    }
-
-    points(ctx, t, time, pose, ago) {
-      const { L } = this, at = (u) => this.pose(Math.max(0, u)), p = pose || at(t), h = p.h;
-      if (!pose) p.gait = TT.gait(at, Math.max(0.07, t)) * (1 - p.bow);
-      const fade = smooth(0, L.agent.s0 < 1 ? 1.5 : 0.5, t), whole = 1 - smooth(T.apart - 0.1, T.apart + 1.1, t);
-      /* a pool of shade under the feet, and the lantern light it stands in */
-      if (whole > 0) { ctx.save(); ctx.translate(p.x + h * 0.02, p.y + 1); ctx.scale(1, 0.15); const f = ctx.createRadialGradient(0, 0, 0, 0, 0, h * 0.3); f.addColorStop(0, `rgba(4,5,8,${0.8 * whole * fade})`); f.addColorStop(1, 'rgba(4,5,8,0)'); ctx.fillStyle = f; ctx.beginPath(); ctx.arc(0, 0, h * 0.3, 0, 7); ctx.fill(); ctx.restore();
-        ctx.globalCompositeOperation = 'lighter'; TT.stamp(ctx, '#7f93b0', p.x, p.y - h * 0.6, h * 0.8, 0.12 * whole * fade); ctx.globalCompositeOperation = 'source-over'; }
-      const m = h * 0.75, left = Math.min(p.x - m, t > T.apart ? L.x - L.sh : 9e9), top = Math.max(0, Math.min(p.y - h * 1.5, t > T.apart ? L.y - L.sh * 1.9 : 9e9)), right = Math.min(L.W, Math.max(p.x + m, t > T.apart ? L.x + L.sh : 0)), x = Math.max(0, left);
-      TT.smoke.figure(ctx, { pose: p, poseAt: ago || ((u) => at(t - u)), time, clock: t, dir: 1, goals: this.goals, box: [x, top, Math.max(1, right - x), Math.min(L.H, Math.max(p.y, L.y) + h * 0.12) - top], tall: L.agent.h, whole, fade, dpr: this.dpr, keep: this.keep });
+      const warm = gilt * this.glow + this.bright;
+      if (warm > 0) { g.globalCompositeOperation = 'lighter'; TT.light(g, C.gold, L.x, L.y, s * 0.7, s * 0.045, 0.55 * warm); TT.light(g, C.gold, L.x, L.y - s * 0.5, s * 0.5, s * 0.75, 0.1 * warm); g.globalCompositeOperation = 'source-over'; }
     }
   }
   TT.Arrival = Arrival;

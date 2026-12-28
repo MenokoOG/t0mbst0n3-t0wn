@@ -38,7 +38,7 @@
         <div class="row"><button class="btn no" type="button" data-u="deny">Deny</button><button class="btn oath" type="button" data-u="sign"${ok ? '' : ' disabled'}>Sign it</button></div><p class="quiet" id="sign-say">${ok ? 'Ready when you are.' : 'Tick all three checks to sign.'}</p></section>` : '';
       const back = S.sign === 'denied' ? `<section class="slab"><h2>It’s back with the crew</h2><p>They’ll read it again${S.note ? ' with your note beside it' : ''}, then bring you a new verdict.</p><button class="btn oath" type="button" data-u="redo">Bring me the new verdict</button></section>` : '';
       const no = U.refused ? '' : `<section class="slab card"><p class="who">From Dan-Gun</p><h2>Read a step from another client’s case</h2><p>The access check refused this. A role can only read its own case.</p><div class="row"><button class="btn no" type="button" data-u="refuse">Deny</button><button class="btn oath" type="button" disabled>Can’t be signed</button></div><p class="quiet">Nobody can approve it, not even you.</p></section>`;
-      const clear = !card && !no && !back ? '<section class="slab clear"><img src="img/hades-mark.png" alt="" width="96" height="96"><h2>Nothing is waiting</h2><p>Every decision has its receipt.</p></section>' : '';
+      const clear = !card && !no && !back ? '<section class="slab clear"><img src="img/hades-mark.svg" alt="" width="64" height="64"><h2>Nothing is waiting</h2><p>Every decision has its receipt.</p></section>' : '';
       return `<p class="note said" role="status"${U.said ? '' : ' hidden'}>${U.said}</p>${signed() ? '<p><a class="btn oath" href="' + D.onward[0] + '">' + D.onward[1] + '</a></p>' : ''}${card}${back}${no}${clear}`;
     },
     ledger() {

@@ -13,7 +13,7 @@
 <meta property="og:description" content="A town for AI agents that failed. We find out why, a person signs the verdict, and you choose how it ends. This is a demo with made-up examples.">
 <meta property="og:url" content="https://menokoog.github.io/t0mbst0n3-t0wn/">
 <meta property="og:image" content="https://menokoog.github.io/t0mbst0n3-t0wn/img/share.jpg">
-<meta property="og:image:alt" content="A human figure made of smoke stands in a misty town at night">
+<meta property="og:image:alt" content="A thread of light comes to rest inside a tall monolith of dark glass, in a long dark hall">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/town.css">
@@ -22,21 +22,21 @@
 <body>
 <a class="skip site-only" href="#town">Skip to the town</a>
 <header class="bar site-only"><div class="wrap">
-  <a class="brand" href="#top"><svg aria-hidden="true" width="20" height="24" style="flex:none" viewBox="0 0 20 24" fill="none" stroke="#d9ab55" stroke-width="1.6" stroke-linejoin="round"><path d="M3 22V9a7 7 0 0 1 14 0v13M1 22h18M7 11h6M7 15h4"/></svg><span>T<span style="font-family: Figtree, sans-serif">0</span>mbSt<span style="font-family: Figtree, sans-serif">0</span>n<span style="font-family: Figtree, sans-serif">3</span> T<span style="font-family: Figtree, sans-serif">0</span>wn</span></a>
+  <a class="brand" href="#top"><svg aria-hidden="true" width="14" height="24" style="flex:none" viewBox="0 0 14 24" fill="none" stroke="#d9ab55" stroke-width="1.25"><path d="M2.5 22.500V1.500h9v21M.5 22.500h13"/><path d="M7 9v9" stroke-opacity=".7"/></svg><span>T0mbSt0n3 T0wn</span></a>
   <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="a" d="M4 7h16"/><path class="b" d="M4 12h16"/><path class="c" d="M4 17h16"/></svg><span>Menu</span></button>
   <nav id="nav" aria-label="On this page"><a href="#town">The town</a><a href="#case">A sample case</a><a href="#try">Try it</a><a href="#fixes">What we fix</a><a href="#crew">How we work</a><a href="#checkup">Prices</a><a href="#faqs">FAQs</a></nav>
   <span class="tag">Demo</span>
 </div></header>
 <main class="site-only">
 <section class="hero" id="top" aria-labelledby="h-top">
-  <div class="scene" id="hero-scene" aria-hidden="true"><canvas id="hero-sky"></canvas><canvas id="hero-far"></canvas><canvas id="hero-mid"></canvas><canvas id="hero-fx"></canvas></div>
+  <div class="scene" id="hero-scene" aria-hidden="true"><canvas id="hero-back"></canvas><canvas id="hero-fx"></canvas></div>
   <div class="copy wrap" ><div id="hero-copy">
     <h1 id="h-top">Every failed agent gets a place here.</h1>
     <p>T0mbSt0n3 T0wn takes in AI systems that broke. We find out why, a person signs the verdict, and you choose how it ends.</p>
-    <div class="row"><a class="btn gold" href="#try">Try it yourself</a><a class="btn" href="#case">Watch one come through</a></div>
+    <div class="row"><a class="btn gold" href="#try">Try it yourself</a><a class="btn link" href="#case">Watch one come through</a></div>
   </div></div>
   <div class="player wrap" id="player"><div class="deck" role="group" aria-label="The arrival">
-    <button class="btn" id="play" type="button" data-word="Play"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><span>Play</span></button>
+    <button id="play" type="button" data-word="Play"><i><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg></i><span>Play</span></button>
     <div class="track"><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Move through the arrival">
       <div id="chapters"><button type="button">Arrives</button><button type="button">Comes apart</button><button type="button">Turns to stone</button><button type="button">Gets its verdict</button></div></div>
     <div class="seg" id="faults" role="group" aria-label="Choose how it failed"><button type="button" data-fault="runaway" aria-pressed="true">Runaway loop</button><button type="button" data-fault="stuck" aria-pressed="false">Stuck agent</button><button type="button" data-fault="phantom" aria-pressed="false">Tool hallucination</button></div>
@@ -47,7 +47,7 @@
   <div class="wrap head"><h2 id="h-town">Look around the town</h2>
     <p class="lede">Each stone marks a system that failed, and it says only how. Whose it was stays private. These nine are made up.</p></div>
   <div class="view">
-    <div id="street" tabindex="0" role="region" aria-label="The street. Use the left and right arrow keys to walk along it.">
+    <div id="street" tabindex="0" role="region" aria-label="The street. Use the left and right arrow keys to move along it.">
       <canvas id="road-far" aria-hidden="true"></canvas><canvas id="road-air" aria-hidden="true"></canvas>
       <div id="road"><canvas id="road-mid" aria-hidden="true"></canvas></div>
     </div>
@@ -62,11 +62,11 @@
       <p class="quiet"><strong>Its shape</strong><br><span id="stone-family">Loop and control. Round top, worn ring.</span></p></div>
     <div class="shapes"><h3>Read a stone by its shape</h3>
       <div id="shapes" role="group" aria-label="Show one kind of failure">
-        <button type="button" data-family="loop" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M7 42V18a13 13 0 0 1 26 0v24z"/><circle cx="20" cy="18" r="5"/></svg>Loop and control</button>
-        <button type="button" data-family="tools" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M6 42V6h17v8h6V6h5v36z"/></svg>Tools</button>
-        <button type="button" data-family="state" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M10 6h22v9H10zM6 15h24v9H6zM9 24h26v9H9zM7 33h24v9H7z"/></svg>Memory</button>
-        <button type="button" data-family="trust" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M12 22V4h17v14zM11 42V25l18-5v22z"/></svg>Trust and safety</button>
-        <button type="button" data-family="setup" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M3 42V20h34v22z"/></svg>Setup</button>
+        <button type="button" data-family="loop" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path fill-rule="evenodd" d="M11 42V11a9 9 0 0 1 18 0v31zM20 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Loop and control</button>
+        <button type="button" data-family="tools" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M11 42V4h11v4h4V4h3v38z"/></svg>Tools</button>
+        <button type="button" data-family="state" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M11 4h18v9H11zM12 14h18v9H12zM10 24h18v9H10zM12 34h18v8H12z"/></svg>Memory</button>
+        <button type="button" data-family="trust" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M14 22V2h13v16zM13 42V24l13-4v22z"/></svg>Trust and safety</button>
+        <button type="button" data-family="setup" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 44"><path d="M2 42V26h36v16z"/></svg>Setup</button>
       </div></div>
   </div>
 </section>
@@ -131,7 +131,7 @@
 </div></section>
 
 <section class="crew" id="crew" aria-labelledby="h-crew"><div class="wrap">
-  <img src="img/desk.jpg" width="1200" height="670" loading="lazy" alt="A figure made of smoke waits at a lamplit desk with a verdict ready to sign.">
+  <img src="img/desk.jpg" width="1200" height="670" loading="lazy" alt="A monolith of dark glass, lit gold once its verdict is signed.">
   <div><h2 id="h-crew">A crew reads it. A person signs it.</h2>
     <p class="lede">Plenty of people will patch a workflow. Here you’ll get a decision with a name on it, and a record of how it was made.</p>
     <dl><div><dt>Ag3nt24</dt><dd>Our own crew of AI agents for failed systems. It ties each finding to the step that caused it, then suggests the next move.</dd></div>
@@ -178,12 +178,12 @@
 <footer class="site-only"><div class="wrap"><nav aria-label="Page sections"><a href="#town">The town</a><a href="#case">A sample case</a><a href="#try">Try it</a><a href="#fixes">What we fix</a><a href="#crew">How we work</a><a href="#checkup">Prices</a><a href="#faqs">FAQs</a><a href="ag3nt24/">Ag3nt24 and HADES</a><a href="#top">Back to the top</a></nav><p class="motto">Love all humans always</p>
   <p class="quiet">T0mbSt0n3 T0wn is being built by <a href="https://classhuman.org" target="_blank" rel="noopener">classHuman AI</a>. Every system, stone and verdict on this page is made up.</p>
   <button class="btn" id="motion" type="button" aria-pressed="true">Motion is on</button></div></footer>
-<div id="portal" class="portal" hidden><header class="room-bar"><div class="wrap"><a class="brand" href="#top"><svg aria-hidden="true" width="20" height="24" style="flex:none" viewBox="0 0 20 24" fill="none" stroke="#d9ab55" stroke-width="1.6" stroke-linejoin="round"><path d="M3 22V9a7 7 0 0 1 14 0v13M1 22h18M7 11h6M7 15h4"/></svg><span>T<span style="font-family: Figtree, sans-serif">0</span>mbSt<span style="font-family: Figtree, sans-serif">0</span>n<span style="font-family: Figtree, sans-serif">3</span> T<span style="font-family: Figtree, sans-serif">0</span>wn</span></a><span class="tag">Demo</span><button class="reset" type="button" data-reset aria-label="Start the demo over"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg><span>Start over</span></button><a href="#try">Leave</a></div></header><main id="portal-room"></main></div>
-<div id="hades" class="hades" hidden><canvas class="at-gate" data-fire="gate" aria-hidden="true"></canvas><canvas class="at-desk" data-fire="room" aria-hidden="true"></canvas>
-<header class="room-bar"><div class="wrap"><a class="brand" href="#top"><img src="img/hades-mark.png" alt="" width="34" height="34">HADES</a><span class="tag">Demo</span><button class="reset" type="button" data-reset aria-label="Start the demo over"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg><span>Start over</span></button><a href="#portal">Client<span class="more">’s side</span></a><a href="#try">Leave</a></div></header>
+<div id="portal" class="portal" hidden><header class="room-bar"><div class="wrap"><a class="brand" href="#top"><svg aria-hidden="true" width="14" height="24" style="flex:none" viewBox="0 0 14 24" fill="none" stroke="#d9ab55" stroke-width="1.25"><path d="M2.5 22.500V1.500h9v21M.5 22.500h13"/><path d="M7 9v9" stroke-opacity=".7"/></svg><span>T0mbSt0n3 T0wn</span></a><span class="tag">Demo</span><button class="reset" type="button" data-reset aria-label="Start the demo over"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg><span>Start over</span></button><a href="#try">Leave</a></div></header><main id="portal-room"></main></div>
+<div id="hades" class="hades" hidden><canvas class="at-gate" data-heat="gate" aria-hidden="true"></canvas><canvas class="at-desk" data-heat="room" aria-hidden="true"></canvas>
+<header class="room-bar"><div class="wrap"><a class="brand" href="#top"><img src="img/hades-mark.svg" alt="" width="22" height="22">HADES</a><span class="tag">Demo</span><button class="reset" type="button" data-reset aria-label="Start the demo over"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg><span>Start over</span></button><a href="#portal">Client<span class="more">’s side</span></a><a href="#try">Leave</a></div></header>
 <main><div class="gate"><h1 tabindex="-1">Nothing leaves here unsigned.</h1><p>HADES is the control room of T0mbSt0n3 T0wn. The crew brings its findings here, and a person decides. Today that’s you.</p><div class="row"><button class="btn oath" type="button" data-u="enter">Take the tour</button><button class="btn" type="button" data-u="look">Go straight to the desk</button></div></div>
 <div class="shell"><div class="side"><nav class="rail" aria-label="HADES screens"><button type="button" data-at="pipeline">Pipeline</button><button type="button" data-at="telemetry">Telemetry</button><button type="button" data-at="queue">Queue</button><button type="button" data-at="ledger">Ledger</button><button type="button" data-at="roster">Roster</button></nav><aside class="coach" aria-label="Tour" hidden><small></small><b></b><p></p><div class="acts"><button class="btn" type="button" data-u="stop">Stop</button><button class="btn" type="button" data-u="prev">Back</button><button class="btn" type="button" data-u="next">Next</button></div></aside></div>
 <div><div class="desk-head"><div><p class="now-on"></p><h1 tabindex="-1"></h1></div><button class="btn" type="button" data-u="tour">Take the tour</button></div><div class="desk"></div></div></div></main>
 </div>
-<script src="js/core.js"></script><script src="js/data.js"></script><script src="js/stone.js"></script><script src="js/world.js"></script><script src="js/agent.js"></script><script src="js/smoke.js"></script><script src="js/arrival.js"></script><script src="js/endings.js"></script><script src="js/hero.js"></script><script src="js/town.js"></script><script src="js/walk.js"></script><script src="js/page.js"></script><script src="js/nav.js"></script><script src="js/cases.js"></script><script src="js/portal.js"></script><script src="js/control.js"></script><script src="js/rooms.js"></script>
+<script src="js/core.js"></script><script src="js/data.js"></script><script src="js/kit.js"></script><script src="js/arrival.js"></script><script src="js/endings.js"></script><script src="js/hero.js"></script><script src="js/town.js"></script><script src="js/walk.js"></script><script src="js/page.js"></script><script src="js/nav.js"></script><script src="js/cases.js"></script><script src="js/portal.js"></script><script src="js/control.js"></script><script src="js/rooms.js"></script>
 </body></html>
