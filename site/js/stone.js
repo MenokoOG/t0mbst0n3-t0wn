@@ -451,19 +451,24 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(back, 0, 0, canvas.width, canvas.height);
       ctx.setTransform(h.d, 0, 0, h.d, 0, 0); scene.draw(ctx, h);
     };
-    /* bloom from a small buffer, so the glow stays cheap */
-    h.bloom = (fn, a) => {
+    /* bloom from a small buffer, laid only around the agent, so the glow stays cheap */
+    h.bloom = (fn, a, c, S) => {
       if (h.q < 0.45) return;
-      const a1 = g1.getContext('2d'), a2 = g2.getContext('2d');
-      a1.setTransform(1, 0, 0, 1, 0, 0); a1.clearRect(0, 0, g1.width, g1.height); a1.setTransform(0.25, 0, 0, 0.25, 0, 0); fn(a1);
-      a2.clearRect(0, 0, g2.width, g2.height); a2.imageSmoothingQuality = 'high'; a2.drawImage(g1, 0, 0, g2.width, g2.height);
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.globalAlpha = 0.3 * a; ctx.drawImage(g1, 0, 0, h.w, h.h); ctx.globalAlpha = 0.75 * a; ctx.drawImage(g2, 0, 0, h.w, h.h); ctx.restore();
+      const p = S.pos(0), k = c.f / p[1], x = px(c, p[0], p[1]), y = py(c, 0, p[1]), X0 = Math.max(0, Math.floor((x - k * 1.25) / 4)), X1 = Math.min(g1.width, Math.ceil((x + k * 1.25) / 4)), Y0 = Math.max(0, Math.floor((y - k * 2.2) / 4)), Y1 = Math.min(g1.height, Math.ceil((y + k * 0.35) / 4)), W = X1 - X0, H = Y1 - Y0;
+      if (W < 2 || H < 2) return;
+      const a1 = g1.getContext('2d'), a2 = g2.getContext('2d'), sw = Math.ceil(W / 3.5), sh = Math.ceil(H / 3.5);
+      a1.setTransform(1, 0, 0, 1, 0, 0); a1.clearRect(X0, Y0, W, H); a1.save(); a1.beginPath(); a1.rect(X0, Y0, W, H); a1.clip(); a1.setTransform(0.25, 0, 0, 0.25, 0, 0); fn(a1); a1.restore();
+      a2.clearRect(0, 0, sw + 1, sh + 1); a2.drawImage(g1, X0, Y0, W, H, 0, 0, sw, sh);
+      /* both glows meet in the small buffer, so the big canvas is blended once */
+      a1.save(); a1.setTransform(1, 0, 0, 1, 0, 0); a1.globalCompositeOperation = 'copy'; a1.beginPath(); a1.rect(X0, Y0, W, H); a1.clip(); a1.globalAlpha = 0.3; a1.drawImage(g1, X0, Y0, W, H, X0, Y0, W, H);
+      a1.globalCompositeOperation = 'lighter'; a1.globalAlpha = 0.75; a1.drawImage(g2, 0, 0, sw, sh, X0, Y0, W, H); a1.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(g1, X0, Y0, W, H, X0 * 4, Y0 * 4, W * 4, H * 4); ctx.restore();
     };
     h.frame = (dt, real) => {
       if (!h.visible) return;
       h.clock += dt; const busy = scene.step ? scene.step(dt, h) : false;
-      if (!busy) { h.odd += real; if (h.odd < (scene.gap || 30)) return; h.odd = 0; }
+      /* a scene at rest, or a big one, draws every second frame: filling a wide screen is most of the cost */
+      const gap = busy ? canvas.width * canvas.height > 900000 ? 30 : 0 : scene.gap || 30; h.odd += real; if (h.odd < gap) return; h.odd = 0;
       if (busy && real < 200) { h.slow = h.slow * 0.94 + real * 0.06; if (h.slow > 27 && h.q > 0.4) { h.q -= 0.22; h.slow = 14; if (h.q < 0.6) { h.size(); return; } } }
       h.paint();
     };
@@ -550,7 +555,7 @@
         agent(ctx, c, S, { mirror: true, alpha: 0.24 });
         trail(ctx, c, S, st.fail === 'loop' ? 2.5 : 1.7);
         if (set > 0) slab(ctx, c, stone, { part: 'back', glass: true, clip: clip, gold: g });
-        h.bloom((b) => agent(b, c, S, { fat: 3.2, bare: true, dim: 0.8 }), 1);
+        h.bloom((b) => agent(b, c, S, { fat: 3.2, bare: true, dim: 0.8 }), 1, c, S);
         agent(ctx, c, S);
         if (set > 0) {
           slab(ctx, c, stone, { part: 'front', glass: true, clip: clip, gold: g });
@@ -678,7 +683,7 @@
         if (rest) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; blob(ctx, px(c, X, 6), py(c, 0.5, 6), k * 0.6, k * 0.95, [[0, col([186, 168, 134], 0.15 * rest)], [1, col([186, 168, 134], 0)]]); ctx.restore(); }
         if (gone) { /* the glass keeps the light after the threads have gone */ ctx.save(); ctx.globalCompositeOperation = 'lighter'; blob(ctx, px(c, X, 6), py(c, 0.75, 6), k * 0.58, k * 1.1, [[0, col(tone, (en === 'revived' ? 0.44 : 0.1) * gone)], [1, col(tone, 0)]]); ctx.restore(); }
         ctx.save(); if (m.set < 1) { ctx.beginPath(); ctx.rect(0, py(c, clip, 6), h.w, h.h); ctx.clip(); }
-        h.bloom((b) => agent(b, c, S, { fat: 3, bare: true, dim: 0.7 }), 0.8 * m.set * (1 + bright)); agent(ctx, c, S); ctx.restore();
+        h.bloom((b) => agent(b, c, S, { fat: 3, bare: true, dim: 0.7 }), 0.8 * m.set * (1 + bright), c, S); agent(ctx, c, S); ctx.restore();
         slab(ctx, c, s, { part: 'front', glass: true, clip: clip, gold: G }); seam(ctx, c, s, m.set * (v.tone === 'grey' ? 0.6 : lerp(0.9, 0.5, rest)), G, tone);
         const write = (q, color, a) => {
           if (!q.words || a <= 0.01) return; const ring = q.signed && q.kind === 'loop', ks = c.f / s.z, size = fit(ctx, q.words, ks * (ring ? 0.62 : q.kind === 'setup' ? 1.5 : 0.9), ks * 0.17);
@@ -718,7 +723,7 @@
       blob(ctx, px(c, p[0], p[1]), py(c, 0, p[1]), kk * 1.0, kk * 0.22, [[0, col(mix(SILVER, GOLD, g), 0.28 * a)], [1, col(GOLD, 0)]]);
       ctx.restore();
       agent(ctx, c, S, { mirror: true, alpha: 0.24 }); trail(ctx, c, S, 1.1);
-      h.bloom((b) => agent(b, c, S, { fat: 3, bare: true, dim: 0.8 }), 0.9 + 0.5 * bright); agent(ctx, c, S);
+      h.bloom((b) => agent(b, c, S, { fat: 3, bare: true, dim: 0.8 }), 0.9 + 0.5 * bright, c, S); agent(ctx, c, S);
     }
     /* a few lights leave the trace and take their place down the hall */
     function settle(ctx, T, X) {
