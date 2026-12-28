@@ -11,10 +11,31 @@
   D.add = (what, decision) => { const S = D.S, c = D.current(), prev = S.receipts.at(-1), n = `${c.no}-${S.receipts.length + 1}`; const row = { n, failure: c.failure.name, what, decision, prev: prev ? prev.code : '' }; row.code = D.code([row.prev, n, row.failure, what, decision].join('|')); S.receipts.push(row); return row; };
   D.ending = (k) => ({ revive: 'Revive it.', sell: 'Sell it.', retire: 'Retire it.' })[k];
 
-  const STOPS = ['The gate', 'Workshop', 'Signing desk', 'The way out'], AT = [0, 0, 1, 2, 2, 3, 3, 3], ART = ['gate', 'pay', 'workshop', 'desk', 'desk', 'out', 'workshop', 'out'];
+  const STOPS = ['The gate', 'Workshop', 'Signing desk', 'The way out'], AT = [0, 0, 1, 2, 2, 3, 3, 3];
   const stops = (n) => `<ol class="trail" aria-label="Where the case is">${STOPS.map((s, i) => `<li class="${i < AT[n] || n === 7 ? 'past' : i === AT[n] ? 'here' : ''}"${i === AT[n] && n !== 7 ? ' aria-current="step"' : ''}>${s}</li>`).join('')}</ol>`;
-  const scene = (n) => `<div class="view-in" aria-hidden="true"><img src="img/${ART[n]}.jpg" alt="" width="1200" height="670"></div>`;
-  const page = (n, title, lede, body, under = '') => `<div class="room"><div class="left">${stops(n)}${scene(n)}<h1 tabindex="-1">${title}</h1><p class="lede">${lede}</p>${under}</div><div class="right">${body}</div></div>`;
+  const STATUS = { revive: 'Revived', sell: 'Sold', retire: 'Retired' };
+  /* One stone for the whole trip, so it changes in place as the case moves on. */
+  const glass = Object.assign(document.createElement('canvas'), { className: 'own' }), line = document.querySelector('#portal .hall-line');
+  let own = null, strip = null;
+  const ended = () => { const S = D.S; return S.stage === STAGE.done && (S.pick !== 'sell' || S.moved); };
+  const face = () => {
+    const S = D.S, c = D.current(), blank = { kind: 'plain', words: ['Not known yet'], tone: 'blue', set: S.stage ? 1 : 0, plot: 'still' };
+    if (S.stage < STAGE.verdict) return blank;
+    const w = c.failure.lines, view = { kind: c.failure.family, words: w.length > 2 ? [`${w[0]} ${w[1]}`, w[2]] : w, tone: 'gold', signed: true, set: 1 };
+    return ended() ? { ...view, end: { revive: 'revived', sell: 'sold', retire: 'retired' }[S.pick] } : view;
+  };
+  const place = () => {
+    const S = D.S, view = face(), aside = S.stage >= STAGE.way, box = root.querySelector('.stage'); box.prepend(glass);
+    Object.assign(glass.dataset, { tone: view.tone, end: view.end || '', words: view.set ? view.words.join(' ') : '' });
+    if (own) { own.hall(aside); own.show(view); } else own = TT.client.stone(glass, { view, hall: aside });
+    if (strip) strip.at(AT[S.stage]); else strip = TT.client.horizon(line, { at: 0.5, now: AT[S.stage] });
+    moving();
+  };
+  const moving = () => { const b = root.querySelector('[data-do=motion]'); if (!b) return; b.textContent = TT.motion.on ? 'Pause the motion' : 'Turn the motion on'; const a = root.querySelector('[data-do=replay]'); if (a) a.hidden = !TT.motion.on; };
+  TT.motion.listen(moving);
+  const scene = () => `<div class="stage"><div class="stage-row"><button type="button" class="plain" data-do="motion"></button>${ended() ? '<button type="button" class="plain" data-do="replay">Watch it again</button>' : ''}</div></div>`;
+  const status = () => { const S = D.S, k = ended() ? S.pick : ''; return S.stage ? `<p class="status ${k}">${k ? STATUS[k] : S.stage < STAGE.verdict ? 'In checkup' : S.stage === STAGE.work ? S.pick === 'retire' ? 'Shutting down' : 'In repair' : S.stage === STAGE.done ? 'Looking for a home' : 'Signed'}<span>Only you can see this page</span></p>` : ''; };
+  const page = (n, title, lede, body, under = '') => `<div class="room"><div class="left">${stops(n)}${status()}<h1 tabindex="-1">${title}</h1><p class="lede">${lede}</p>${scene()}${under}</div><div class="right">${body}</div></div>`;
   const facts = (list) => `<dl class="facts">${list.map(([a, b, k]) => `<div${k ? ` class="${k}"` : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 
   const V = {
@@ -60,7 +81,7 @@
 
   let clock = 0;
   const draw = (focus = true) => {
-    clearTimeout(clock); const S = D.S, name = Object.keys(STAGE)[S.stage]; root.innerHTML = V[name](S, D.current());
+    clearTimeout(clock); const S = D.S, name = Object.keys(STAGE)[S.stage]; root.innerHTML = V[name](S, D.current()); place();
     if (name === 'read') reading();
     if (name === 'done') { const f = D.current().failure, put = () => { const el = document.querySelector('#own-stone'); if (el) { el.textContent = ''; el.append(TT.stonePicture(f, f.family === 'setup' ? 150 : 210, TT.dpr(400), 'green', 6)); } }; TT.fontsReady.then(put); }
     if (focus && !root.closest('[hidden]')) { scrollTo(0, 0); root.querySelector('h1').focus({ preventScroll: true }); }
@@ -86,7 +107,7 @@
     yes() { const S = D.S, c = D.current(); S.paid += S.pick !== 'retire' ? (c.price - D.FEE) / 2 : D.SHUTDOWN - D.FEE; S.test = ''; to('work'); },
     fix() { D.S.test = 'passed'; draw(); },
     collect() { const S = D.S, c = D.current(); if (S.pick !== 'retire') { S.paid += (c.price - D.FEE) / 2; S.listed = S.pick === 'sell'; D.add(S.listed ? 'Listing: ready for a new home' : 'Hand-back: repaired', 'APPROVE'); } else D.add('Shutdown finished', 'APPROVE'); to('done'); },
-    prove() { proof(false); }, forge() { proof(true); }
+    motion() { TT.motion.set(!TT.motion.on, true); }, replay() { own.replay(); }, prove() { proof(false); }, forge() { proof(true); }
   };
   const proof = (bad) => { const r = D.S.receipts.at(-1), what = bad ? r.what.replace(/ it$/, ' them') : r.what, now = D.code([r.prev, r.n, r.failure, what, r.decision].join('|')), p = root.querySelector('#proof'); p.hidden = false; p.className = bad ? 'note no' : 'note yes'; p.innerHTML = `<strong>${now === r.code ? 'It matches.' : 'It doesn’t match.'}</strong> ${now === r.code ? 'Nothing has changed since it was signed.' : `We changed “${r.what}” to “${what}”, and the record gave it away.`}<br><small>Signed code ${r.code}<br>Code now ${now}</small>`; };
 

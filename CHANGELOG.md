@@ -14,6 +14,9 @@
 - Removed: the old scenery scripts and raster art.
 - Added: a new homes page at `#homes`, where repaired systems look for a new owner. A buyer checks the fit, the owner agrees, and a person signs before anything moves.
 - Added: the client can pick Sell in the portal. The system gets repaired and tested first, then listed. A system nobody needs is never listed.
+- Changed: the client portal uses the new client app look. One stone stands through the whole trip. It reads "Not known yet" until a person signs, then shows how the system failed.
+- Added: a short ending on the client's stone for each way out: revived, sold or retired. It plays once, and the client can watch it again. With motion off, it opens on the finished picture.
+- Added: the portal has its own button to pause the motion.
 - Added: the gate shows each file going into a sealed sandbox of its own before anyone reads it.
 - Added: the page says what the town's own agents do, and that they stop where a person has to sign.
 - Added: the HADES sign-in shows an email, a passphrase and a 6-digit code. They're filled in and locked, so nobody types a real one.

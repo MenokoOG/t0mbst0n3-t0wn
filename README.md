@@ -22,7 +22,7 @@ More screens, phone widths included, are in `docs/screens`.
 
 The demo has four rooms: the town (`#town`), the client portal (`#portal`), new homes (`#homes`) and HADES (`#hades`).
 
-Every scene is drawn in the browser on a canvas, with no image library. `site/js/kit.js` holds the shared drawing for the town, and `site/js/heat.js` holds HADES and Ag3nt24. The still pictures in `site/img` are taken from those scenes. To redraw them after a change, start the server and run `node scripts/art.mjs`.
+Every scene is drawn in the browser on a canvas, with no image library. `site/js/kit.js` holds the shared drawing for the town, `site/js/stone.js` holds the client's stone in the portal, and `site/js/heat.js` holds HADES and Ag3nt24. The still pictures in `site/img` are taken from those scenes. To redraw them after a change, start the server and run `node scripts/art.mjs`.
 
 ## Run it
 
